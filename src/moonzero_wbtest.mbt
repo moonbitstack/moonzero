@@ -13,7 +13,7 @@ test "moonzero's own flat keys still load" {
   assert_eq(conf.host, "10.0.0.1")
   assert_eq(conf.port, 9100)
   assert_eq(conf.timeout_ms, 1500)
-  assert_eq(conf.log_level, Debug)
+  assert_true(conf.log_level == @moonlog.debug)
 }
 
 ///|

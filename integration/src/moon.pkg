@@ -1,0 +1,27 @@
+supported_targets = "native"
+
+import {
+  "moonbitstack/moonzero",
+  "moonbitstack/moonzero/limit",
+  "moonbitstack/moonzero/clock",
+  "moonbitstack/moonzero/rest/handler",
+  "moonbitstack/moonredis/limit" @redis_limit,
+  "moonbitstack/moonapi",
+  "moonbitstack/moonasgi",
+  "moonbitstack/moonconsul/fetch",
+  "moonbitstack/moonconsul/sd" @consul_sd,
+  "moonbitstack/moonetcd",
+  "moonbitstack/moonetcd/client",
+  "moonbitstack/moonetcd/sd" @etcd_sd,
+  "moonbitstack/moonredis",
+  "moonbitstack/moonredis/resp",
+  "moonbitstack/moonredis/sd" @redis_sd,
+  "moonbitstack/moonredis/socket",
+  "moonbitlang/async",
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
+  "moonbitstack/moonlog",
+  "moonbitstack/moonbase/base16",
+  "moonbitstack/mooncrypt/hash/sha2",
+} for "test"

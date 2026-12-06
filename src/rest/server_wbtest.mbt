@@ -61,7 +61,7 @@ async test "full middleware onion assembles and describes" {
     name="svc",
     host="127.0.0.1",
     port=9000,
-    log_level=Error,
+    log_level=@moonlog.error,
   )
   let server = Server::new(conf, app)
     .use_(@handler.cors(@handler.CorsConf::new()))

@@ -17,7 +17,6 @@ that any host can run. It also speaks zRPC — the h2c gRPC profile with its own
 client and server interceptor chains — and it carries the resilience primitives,
 the service discovery glue and the small utilities a service ends up needing.
 
-<!-- nocheck -->
 ```mermaid
 flowchart LR
   conf["RestConf"] --> engine["RestEngine"]
@@ -45,7 +44,7 @@ let service = @moonzero.ServiceConf::new(
   host="127.0.0.1",
   port=12000,
   timeout_ms=3000,
-  log_level=@logx.LogLevel::Info,
+  log_level=@moonlog.info,
 )
 let server = @moonzero.Server::new(service, app)
   .use_(@moonzero.cors(@moonzero.CorsConf::new()))   // Access-Control-* headers
@@ -72,9 +71,8 @@ no socket in sight.
 | `conf` | the config loader and the service, REST, RPC and signature blocks |
 | `breaker` | the client-side adaptive breaker |
 | `shedder` | the adaptive load shedder |
-| `limit` | token bucket, fixed window and connection limit, in memory or on Redis |
-| `stores/cache` | cache-aside over an open store contract, one load per key |
-| `stores/redis` | that contract over Redis |
+| `limit` | token bucket, fixed window, connection limit, and open limiter traits |
+| `stores/cache` | cache-aside over an open `Store` contract with built-in `Memory` |
 | `stores/sql` | statements, rows and transactions over a database driver |
 | `syncx` | one call in flight per key, a body that runs once, an object pool |
 | `collection` | an LRU cache with lifetimes, a fixed-size ring |
@@ -84,9 +82,8 @@ no socket in sight.
 | `service` | several services with one lifetime |
 | `telemetry` | the tracer a service runs on when nobody configured one |
 | `clock` | the millisecond clock every timing decision is a function of |
-| `logx` | levelled, structured logging |
 | `proc` | graceful shutdown |
-| `discov` | file-backed discovery for native hosts |
+| `discov` | file-backed discovery for native hosts; cluster discovery uses `moonsd` |
 
 The root re-exports the surface: `@moonzero.Breaker`, `@moonzero.Server`,
 `@moonzero.jwt_sign` and the rest all work from one import.
@@ -306,7 +303,7 @@ assert_eq(
 written back, and every other caller for that key waits for the one load.
 
 ```moonbit
-let store = @cache.Memory::new()   // `@redis.RedisStore::new(client)` holds the same contract
+let store = @cache.Memory::new()   // any Store implementation plugs in here
 let orders : @cache.Cache[String] = @cache.Cache::new(
   store,
   encode=order => @utf8.encode(order[:]),
@@ -332,10 +329,9 @@ reproducible:
 - **`Shedder`** refuses work only when the machine is both hot and full: the CPU at
   or above the threshold, and more calls in flight than the recent throughput and
   latency can carry.
-- **`limit`** offers a token bucket, a fixed window and a connection count, each in
-  memory or on Redis. The Redis token limiter marks the shared bucket down the
-  moment a call fails and keeps limiting from its local bucket until a probe finds
-  Redis again.
+- **`limit`** offers a token bucket, a fixed window and a connection count, plus
+  open `PeriodLimiter` and `TokenLimiter` traits (`period_limit_with` / `rate_limit_with`)
+  for distributed limiters such as `moonbitstack/moonredis/limit`.
 
 ## Discovery
 

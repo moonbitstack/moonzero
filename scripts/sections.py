@@ -101,10 +101,6 @@ SECTIONS = [
      "Which built-in layers the engine installs (`MiddlewaresConf`), every flag on by "
      "default, so an etc/*.yaml that says nothing about middleware still gets the whole "
      "chain."),
-    ("logx", ("logx/logx.mbt", "logx/level.mbt"), "Logging",
-     "Structured logging over moonlog's sink: the four level names an etc/*.yaml "
-     "carries, the @timestamp / content keys a collector indexes, the WithDuration "
-     "view, and a logger whose level and destination move at runtime."),
     ("refusal", "rest/handler/refusal.mbt", "Turning a request away",
      "What a request refused by a middleware receives: 503 for an open breaker, a spent "
      "connection budget or a passed deadline, 429 for a rate limit, 413 for a body too "
@@ -208,10 +204,6 @@ SECTIONS = [
      "A group whose members share one lifetime: every service is a task that runs "
      "until it returns or is cancelled, so a failure cancels the rest instead of "
      "leaving half a process running."),
-    ("redis", "stores/redis/store.mbt", "The redis store",
-     "The same Store contract the memory store implements, over a redis client and a "
-     "key prefix, so a cache moves from one process to a fleet by changing the value "
-     "passed in — plus the counter and expiry operations a cache does not use."),
     ("once", ("syncx/once.mbt", "syncx/pool.mbt"), "One-time bodies and pools",
      "A body that runs at most once, for the initialisation that must not happen "
      "twice, and a pool that builds its objects on the first take and hands them back."),

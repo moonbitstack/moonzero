@@ -33,7 +33,7 @@ LANES = {
         "signature", "rsa", "jwt", "auth", "metrics", "tracing",
     ],
     "CONTROL": [
-        "config", "engine", "conf", "restconf", "logx", "logging", "refusal",
+        "config", "engine", "conf", "restconf", "logging", "refusal",
         "clock", "shutdown", "telemetry",
     ],
     "RESILIENCE": ["breaker", "shedder", "ratelimit", "limits", "limiting"],
@@ -42,7 +42,7 @@ LANES = {
         "clientinterceptors", "serverinterceptors", "rpcconf",
     ],
     "DATA": [
-        "cache", "sql", "redis", "collection", "syncx", "mr", "fx", "threading",
+        "cache", "sql", "collection", "syncx", "mr", "fx", "threading",
         "services", "once",
     ],
 }
@@ -73,13 +73,13 @@ STATION_OF_LANE = {
 SCREEN = [
     ("EDGE", [("rest :12000", "service", ""), ("middleware ×12", "middleware", "hot"),
               ("route", "route", ""), ("handler", "group", "")]),
-    ("CONTROL", [("conf", "conf", ""), ("logx", "logx", ""),
+    ("CONTROL", [("conf", "conf", ""),
                  ("telemetry", "telemetry", ""), ("proc", "shutdown", "")]),
     ("RESILIENCE", [("breaker", "breaker", ""), ("shedder", "shedder", ""),
                     ("limit", "ratelimit", "")]),
     ("ROUTING", [("balance", "balance", ""), ("discov", "discov", ""),
                  ("p2c", "p2c", ""), ("zrpc :12001", "rpc", "egress")]),
-    ("DATA", [("cache", "cache", ""), ("redis", "redis", ""), ("sql", "sql", "")]),
+    ("DATA", [("cache", "cache", ""), ("sql", "sql", "")]),
 ]
 
 TILES = [
@@ -482,7 +482,7 @@ def home_page():
         ("03", "middleware", "rest/handler", "cors · jwt · gunzip", "middleware", False),
         ("04", "route", "rest/route", "options per route", "route", False),
         ("05", "resilience", "breaker", "fails fast, sheds load", "breaker", False),
-        ("06", "state", "stores", "cache · redis · sql", "cache", False),
+        ("06", "state", "stores", "cache · sql", "cache", False),
         ("07", "answer", "rest · zrpc", "bytes on the wire", "rpc", True),
     ]
     path_html = "".join(

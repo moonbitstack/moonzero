@@ -4,14 +4,10 @@ package "moonbitstack/moonzero/limit"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moondate",
-  "moonbitstack/moonredis",
   "moonbitstack/moonward",
 }
 
 // Values
-pub let period_script : String
-
-pub let token_script : String
 
 // Errors
 
@@ -32,6 +28,7 @@ pub struct PeriodLimit {
 }
 pub fn PeriodLimit::new(period_secs~ : Int32, quota~ : Int32, align? : Bool) -> Self
 pub fn PeriodLimit::take(Self, String, Int64) -> PeriodResult
+pub impl PeriodLimiter for PeriodLimit
 
 #derive(Eq, @debug.Debug)
 pub(all) enum PeriodResult {
@@ -43,38 +40,6 @@ pub fn PeriodResult::equal(Self, Self) -> Bool
 pub fn PeriodResult::not_equal(Self, Self) -> Bool
 pub fn PeriodResult::to_repr(Self) -> @debug.Repr
 
-pub struct RedisPeriodLimit {
-  client : @moonredis.Client
-  script : @moonredis.Script
-  period_secs : Int32
-  quota : Int32
-  prefix : String
-}
-pub fn RedisPeriodLimit::new(@moonredis.Client, period_secs~ : Int32, quota~ : Int32, prefix? : String) -> Self
-pub async fn RedisPeriodLimit::take(Self, String) -> PeriodResult raise @moonredis.RedisError
-
-pub struct RedisTokenLimit {
-  client : @moonredis.Client
-  script : @moonredis.Script
-  rate : Int32
-  burst : Int32
-  token_key : String
-  ts_key : String
-  rescue : TokenBucket
-  mut alive : Bool
-  mut probing : Bool
-}
-pub async fn RedisTokenLimit::allow(Self, Int64) -> Bool
-pub async fn RedisTokenLimit::allow_n(Self, Int32, Int64) -> Bool
-pub fn RedisTokenLimit::is_alive(Self) -> Bool
-pub fn RedisTokenLimit::mark_alive(Self) -> Unit
-pub fn RedisTokenLimit::mark_down(Self) -> Unit
-pub fn RedisTokenLimit::new(@moonredis.Client, rate~ : Int32, burst~ : Int32, key~ : String) -> Self
-pub async fn RedisTokenLimit::probe(Self) -> Bool
-pub async fn RedisTokenLimit::probe_forever(Self, interval_ms? : Int32, report? : (Bool) -> Unit) -> Unit
-pub fn RedisTokenLimit::probing(Self) -> Bool
-pub fn RedisTokenLimit::rescue(Self) -> TokenBucket
-
 pub struct TokenBucket {
   bucket : @moonward.Bucket
 }
@@ -82,7 +47,15 @@ pub fn TokenBucket::allow(Self, Int64) -> Bool
 pub fn TokenBucket::allow_n(Self, Double, Int64) -> Bool
 pub fn TokenBucket::available(Self, Int64) -> Double
 pub fn TokenBucket::new(Double, burst? : Double, now? : Int64) -> Self
+pub impl TokenLimiter for TokenBucket
 
 // Type aliases
 
 // Traits
+pub(open) trait PeriodLimiter {
+  async fn take(Self, String, Int64) -> PeriodResult
+}
+
+pub(open) trait TokenLimiter {
+  async fn allow(Self, Int64) -> Bool
+}

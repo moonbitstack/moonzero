@@ -1,8 +1,6 @@
 // Rate limits: the token bucket, the fixed period limit and the connection
 // limit, each in memory or on Redis (go-zero's core/limit and core/syncx).
 import {
-  "moonbitstack/moonredis",
-  "moonbitlang/async",
   "moonbitstack/moondate",
   "moonbitstack/moonward",
 }

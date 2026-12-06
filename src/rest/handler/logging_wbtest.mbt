@@ -2,14 +2,23 @@
 /// A logger writing into `lines` instead of stdout.
 fn collecting(
   lines : Array[String],
-  level~ : @logx.LogLevel = Info,
+  level~ : @moonlog.Level = @moonlog.info,
   clock? : @clock.Clock,
-) -> @logx.Logger {
-  @logx.Logger::new(
-    clock.unwrap_or(@clock.ManualClock::new(start=233L).as_clock()),
-    level~,
-    sink=@moonlog.Lines::new(line => lines.push(line)),
-  )
+) -> @moonlog.Logger {
+  let clk = clock.unwrap_or(@clock.ManualClock::new(start=233L).as_clock())
+  let hub = @moonlog.Hub::new(clock=() => clk.now())
+  hub.set_level(level)
+  ignore(
+    hub.add(
+      @moonlog.Slot::new(
+        @moonlog.Lines::new(line => lines.push(line)),
+        name="mem",
+      ).layout(@moonlog.JsonLine::new(@moonlog.Zap)),
+    ),
+  ) catch {
+    _ => ()
+  }
+  hub.logger("rest")
 }
 
 ///|

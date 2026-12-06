@@ -8,12 +8,12 @@ import {
   "moonbitstack/moonasgi/http",
   "moonbitstack/moonasgi/spec",
   "moonbitstack/moonhttp/method",
+  "moonbitstack/moonlog",
   "moonbitstack/moontel/trace",
   "moonbitstack/moonzero/breaker",
   "moonbitstack/moonzero/clock",
   "moonbitstack/moonzero/conf",
   "moonbitstack/moonzero/limit",
-  "moonbitstack/moonzero/logx",
   "moonbitstack/moonzero/rest/handler",
   "moonbitstack/moonzero/shedder",
 }
@@ -80,7 +80,7 @@ pub(all) struct Layer {
 pub struct RestEngine {
   conf : @conf.RestConf
   clock : @clock.Clock
-  logger : @logx.Logger
+  logger : @moonlog.Logger
   metrics : @handler.ServerMetrics
   conns : @limit.MaxConns
   circuit : @breaker.Breaker
@@ -95,7 +95,7 @@ pub fn RestEngine::conf(Self) -> @conf.RestConf
 pub fn RestEngine::layers(Self) -> Array[Layer]
 pub fn RestEngine::metrics(Self) -> @handler.ServerMetrics
 pub fn RestEngine::names(Self) -> Array[String]
-pub fn RestEngine::new(@conf.RestConf, clock? : @clock.Clock, logger? : @logx.Logger, metrics? : @handler.ServerMetrics, usage? : () -> Int64, tracer? : @trace.Tracer, signature? : @handler.SignatureVerifier) -> Self raise @conf.Refused
+pub fn RestEngine::new(@conf.RestConf, clock? : @clock.Clock, logger? : @moonlog.Logger, metrics? : @handler.ServerMetrics, usage? : () -> Int64, tracer? : @trace.Tracer, signature? : @handler.SignatureVerifier) -> Self raise @conf.Refused
 pub fn RestEngine::priority_shedder(Self) -> @shedder.Shedder
 pub fn RestEngine::shedder(Self) -> @shedder.Shedder
 pub fn RestEngine::spans(Self) -> Array[@trace.SpanData]

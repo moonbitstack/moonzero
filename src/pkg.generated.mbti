@@ -5,8 +5,8 @@ import {
   "moonbitlang/core/json",
   "moonbitstack/moonapi",
   "moonbitstack/moonapi/ctx",
+  "moonbitstack/moonasgi-mid",
   "moonbitstack/moonasgi/http",
-  "moonbitstack/moonasgi/mid",
   "moonbitstack/moonasgi/spec",
   "moonbitstack/mooncred/jwt",
   "moonbitstack/moonknob",
@@ -21,7 +21,6 @@ import {
   "moonbitstack/moonzero/collection",
   "moonbitstack/moonzero/conf",
   "moonbitstack/moonzero/limit",
-  "moonbitstack/moonzero/logx",
   "moonbitstack/moonzero/mr",
   "moonbitstack/moonzero/proc",
   "moonbitstack/moonzero/rest",
@@ -46,7 +45,7 @@ pub fn[A] chunk(Array[A], Int32) -> Array[Array[A]]
 
 pub fn client_breaker(@breaker.Breaker) -> ((@zrpc.Call) -> Result[Bytes, @wire.Status] raise) -> (@zrpc.Call) -> Result[Bytes, @wire.Status] raise
 
-pub fn client_duration(@clock.Clock, logger? : @logx.Logger, slow_ms? : Int64, mute? : Array[String]) -> ((@zrpc.Call) -> Result[Bytes, @wire.Status] raise) -> (@zrpc.Call) -> Result[Bytes, @wire.Status] raise
+pub fn client_duration(@clock.Clock, logger? : @moonlog.Logger, slow_ms? : Int64, mute? : Array[String]) -> ((@zrpc.Call) -> Result[Bytes, @wire.Status] raise) -> (@zrpc.Call) -> Result[Bytes, @wire.Status] raise
 
 pub fn client_interceptors(@conf.RpcClientMiddlewaresConf, @zrpc.ClientDeps) -> Array[((@zrpc.Call) -> Result[Bytes, @wire.Status] raise) -> (@zrpc.Call) -> Result[Bytes, @wire.Status] raise]
 
@@ -62,10 +61,6 @@ pub fn cors(@handler.CorsConf) -> (async (@spec.Scope, async () -> @spec.Event, 
 
 pub let default_latency_buckets : Array[Double]
 
-pub let duration_key : String
-
-pub fn entry(@moonlog.Record) -> String
-
 pub let exposition_content_type : String
 
 pub fn file_server(@handler.Files, String) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
@@ -80,13 +75,9 @@ pub fn jwt_sign(Map[String, @json.Json], String, typ? : String?, extra? : Map[St
 
 pub fn jwt_verify(String, String, Int64, policy? : @jwt.Policy) -> Map[String, @json.Json] raise @jwt.Refused
 
-pub fn layer(&@mid.Layer) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
-
-pub fn level_name(@moonlog.Level) -> String
+pub fn layer(&@moonasgi-mid.Layer) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
 pub fn logging(async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
-
-pub let logx : @logx.Logger
 
 pub fn[A, B, C] map_reduce(Array[A], @mr.Mapper[A, B], (Array[B]) -> C) -> C
 
@@ -97,8 +88,6 @@ pub fn max_conns(@limit.MaxConns, refusal? : @handler.Refusal) -> (async (@spec.
 pub fn maxbytes(Int32, refusal? : @handler.Refusal) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
 pub fn media_type_of(String) -> String
-
-pub let message_key : String
 
 pub fn metrics(@handler.ServerMetrics, @clock.Clock) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
@@ -112,7 +101,7 @@ pub fn not_found(@moonapi.App, (@ctx.Context) -> @http.Response) -> Unit
 
 pub fn period_limit(@limit.PeriodLimit, @clock.Clock, key? : String, refusal? : @handler.Refusal) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
-pub let period_script : String
+pub fn period_limit_with(&@limit.PeriodLimiter, @clock.Clock, key? : String, refusal? : @handler.Refusal) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
 pub let plain_text : Array[(String, String)]
 
@@ -120,11 +109,9 @@ pub let port : Int32
 
 pub fn rate_limit(@limit.TokenBucket, @clock.Clock, refusal? : @handler.Refusal) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
+pub fn rate_limit_with(&@limit.TokenLimiter, @clock.Clock, refusal? : @handler.Refusal) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
+
 pub fn recovery(async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
-
-pub fn redis_period_limit(@limit.RedisPeriodLimit, key? : String, refusal? : @handler.Refusal) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
-
-pub fn redis_rate_limit(@limit.RedisTokenLimit, @clock.Clock, refusal? : @handler.Refusal) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
 pub let refusal : @handler.Refusal
 
@@ -144,25 +131,17 @@ pub fn server_interceptors(@conf.RpcServerMiddlewaresConf, @zrpc.ServerDeps) -> 
 
 pub fn server_prometheus(@zrpc.RpcMetrics, @clock.Clock) -> ((@zrpc.Call) -> Result[Bytes, @wire.Status] raise) -> (@zrpc.Call) -> Result[Bytes, @wire.Status] raise
 
-pub fn server_recover(logger? : @logx.Logger) -> ((@zrpc.Call) -> Result[Bytes, @wire.Status] raise) -> (@zrpc.Call) -> Result[Bytes, @wire.Status] raise
+pub fn server_recover(logger? : @moonlog.Logger) -> ((@zrpc.Call) -> Result[Bytes, @wire.Status] raise) -> (@zrpc.Call) -> Result[Bytes, @wire.Status] raise
 
 pub fn server_shedding(@shedder.Shedder) -> ((@zrpc.Call) -> Result[Bytes, @wire.Status] raise) -> (@zrpc.Call) -> Result[Bytes, @wire.Status] raise
 
-pub fn server_stat(@clock.Clock, conf? : @zrpc.StatConf, logger? : @logx.Logger) -> ((@zrpc.Call) -> Result[Bytes, @wire.Status] raise) -> (@zrpc.Call) -> Result[Bytes, @wire.Status] raise
+pub fn server_stat(@clock.Clock, conf? : @zrpc.StatConf, logger? : @moonlog.Logger) -> ((@zrpc.Call) -> Result[Bytes, @wire.Status] raise) -> (@zrpc.Call) -> Result[Bytes, @wire.Status] raise
 
 pub fn server_timeout(Int64, @clock.Clock, methods? : Array[@zrpc.MethodTimeout]) -> ((@zrpc.Call) -> Result[Bytes, @wire.Status] raise) -> (@zrpc.Call) -> Result[Bytes, @wire.Status] raise
 
 pub fn server_tracing(@trace.Tracer, now? : () -> Int64) -> ((@zrpc.Call) -> Result[Bytes, @wire.Status] raise) -> (@zrpc.Call) -> Result[Bytes, @wire.Status] raise
 
-pub fn set_log_level(@logx.LogLevel) -> Unit
-
-pub fn set_log_sink(&@moonlog.Sink) -> Unit
-
-pub fn set_log_writer((String) -> Unit) -> Unit
-
 pub fn shedding(@shedder.Shedder, refusal? : @handler.Refusal) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
-
-pub let stamp_key : String
 
 pub fn status_code(@wire.Status) -> Int32
 
@@ -170,13 +149,11 @@ pub fn status_name(@wire.Status) -> String
 
 pub fn status_of_code(Int32) -> @wire.Status
 
-pub fn structured_logging(@clock.Clock, logger? : @logx.Logger, verbose? : Bool) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
+pub fn structured_logging(@clock.Clock, logger? : @moonlog.Logger, verbose? : Bool) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
 pub let timed_out : @handler.Refusal
 
 pub fn timeout(Int64, @clock.Clock, refusal? : @handler.Refusal) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
-
-pub let token_script : String
 
 pub let too_large : @handler.Refusal
 
@@ -239,11 +216,11 @@ pub using @rest {type Layer}
 
 pub using @moonsd {type Lease}
 
+pub using @moonlog {type Level}
+
 pub using @balance {type LoadBalancedChannel}
 
-pub using @logx {type LogLevel}
-
-pub using @logx {type Logger}
+pub using @moonlog {type Logger}
 
 pub using @clock {type ManualClock}
 
@@ -268,10 +245,6 @@ pub using @syncx {type Pool}
 pub using @conf {type PrivateKeyConf}
 
 pub using @breaker {type Promise}
-
-pub using @limit {type RedisPeriodLimit}
-
-pub using @limit {type RedisTokenLimit}
 
 pub using @handler {type Refusal}
 
@@ -359,7 +332,11 @@ pub using @moonsd {type View}
 
 pub using @moonsd {trait Discovery}
 
+pub using @limit {trait PeriodLimiter}
+
 pub using @moonsd {trait Registrar}
+
+pub using @limit {trait TokenLimiter}
 
 pub using @moonsd {trait Watcher}
 

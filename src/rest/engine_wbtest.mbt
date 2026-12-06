@@ -36,11 +36,8 @@ fn gozero_yaml() -> String {
 /// never touches the process logger.
 fn test_engine(conf : @conf.RestConf) -> RestEngine raise @conf.Refused {
   let clock = @clock.ManualClock::new().as_clock()
-  RestEngine::new(
-    conf,
-    clock~,
-    logger=@logx.Logger::new(clock, sink=@moonlog.Discard::new()),
-  )
+  let logger = @moonlog.Hub::new().logger("rest")
+  RestEngine::new(conf, clock~, logger~)
 }
 
 ///|
@@ -144,8 +141,9 @@ test "a strict signature with no keys is refused" {
 ///|
 test "the engine points the logger at the configured level" {
   let clock = @clock.ManualClock::new().as_clock()
-  let logger = @logx.Logger::new(clock, sink=@moonlog.Discard::new())
+  let logger = @moonlog.Hub::new().logger("rest")
   let conf = @conf.RestConf::from_yaml(gozero_yaml())
   let _ = RestEngine::new(conf, clock~, logger~)
-  assert_eq(logger.level(), Error)
+  assert_true(logger.enabled(@moonlog.error))
+  assert_false(logger.enabled(@moonlog.info))
 }

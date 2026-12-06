@@ -38,7 +38,7 @@ test "a go-zero etc/*.yaml loads instead of silently defaulting" {
   assert_eq(conf.host, "127.0.0.1")
   assert_eq(conf.port, 9000)
   assert_eq(conf.timeout_ms, 5000)
-  assert_eq(conf.log_level, Error)
+  assert_eq(conf.log_level.name, "error")
 }
 
 ///|

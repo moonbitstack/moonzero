@@ -8,7 +8,7 @@ pub(all) struct ServiceConf {
   host : String
   port : Int32
   timeout_ms : Int32
-  log_level : @logx.LogLevel
+  log_level : @moonlog.Level
 }
 
 ///|
@@ -18,7 +18,7 @@ pub fn ServiceConf::new(
   host~ : String = "0.0.0.0",
   port~ : Int32 = port,
   timeout_ms~ : Int32 = 3000,
-  log_level~ : @logx.LogLevel = Info,
+  log_level~ : @moonlog.Level = @moonlog.info,
 ) -> ServiceConf {
   { name, host, port, timeout_ms, log_level, }
 }

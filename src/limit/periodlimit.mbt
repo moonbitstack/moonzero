@@ -15,9 +15,10 @@ pub(all) enum PeriodResult {
 /// opens on its first request, or with `align` on a multiple of the period
 /// (← go-zero's `Align()`), and starts again once the period has passed.
 ///
-/// The window is local, so N replicas admit N quotas. `RedisPeriodLimit` is the same
-/// limiter with its window in redis and is what a fleet should run; this one is for a
-/// single process, and for the fallback a caller wants when redis is unreachable.
+/// The window is local, so N replicas admit N quotas. `moonbitstack/moonredis/limit`
+/// provides the same limiter with its window in redis and is what a fleet should run;
+/// this one is for a single process, and for the fallback a caller wants when redis
+/// is unreachable.
 pub struct PeriodLimit {
   period : @moondate.Span
   quota : Int32
@@ -69,83 +70,13 @@ pub fn PeriodLimit::take(
 }
 
 ///|
-/// go-zero's `core/limit/periodscript.lua`, verbatim: `INCRBY` the key, hang the window
-/// on it the first time it appears, and answer `1` below quota, `2` exactly at it, `0`
-/// past it. Public so a caller can pre-load it, and so a redis double can evaluate the
-/// very text the limiter ships.
-pub let period_script : String =
-  #|-- to be compatible with aliyun redis, we cannot use `local key = KEYS[1]` to reuse the key
-  #|local limit = tonumber(ARGV[1])
-  #|local window = tonumber(ARGV[2])
-  #|local current = redis.call("INCRBY", KEYS[1], 1)
-  #|if current == 1 then
-  #|    redis.call("expire", KEYS[1], window)
-  #|end
-  #|if current < limit then
-  #|    return 1
-  #|elseif current == limit then
-  #|    return 2
-  #|else
-  #|    return 0
-  #|end
-
-///|
-/// A fixed-window rate limiter whose window lives in redis (← go-zero's
-/// `limit.PeriodLimit`). One `INCRBY`-ed counter per key, given a `period`-second expiry
-/// the first time it appears, so every replica pointed at the same redis and key draws
-/// on one quota instead of each getting its own.
-pub struct RedisPeriodLimit {
-  client : @moonredis.Client
-  script : @moonredis.Script
-  period_secs : Int32
-  quota : Int32
-  prefix : String
+pub(open) trait PeriodLimiter {
+  async fn take(Self, String, Int64) -> PeriodResult
 }
 
 ///|
-/// A limiter admitting `quota` requests per `period_secs` seconds per key, counting in
-/// `client`'s redis under `prefix`-prefixed keys.
-pub fn RedisPeriodLimit::new(
-  client : @moonredis.Client,
-  period_secs~ : Int32,
-  quota~ : Int32,
-  prefix~ : String = "",
-) -> RedisPeriodLimit {
-  {
-    client,
-    script: @moonredis.Script::new(period_script),
-    period_secs,
-    quota,
-    prefix,
-  }
-}
-
-///|
-/// Account for one request under `key` and report its outcome, in the same three states
-/// the local limiter reports. A code the script cannot have returned, or a reply that is
-/// not an integer at all, raises — go-zero answers `Unknown` with `ErrUnknownCode`
-/// there, and a caller has to decide what an undecided limiter means.
-pub async fn RedisPeriodLimit::take(
-  self : RedisPeriodLimit,
-  key : String,
-) -> PeriodResult raise @moonredis.RedisError {
-  let reply = self.script.run(self.client, [self.prefix + key], [
-    self.quota.to_string(),
-    self.period_secs.to_string(),
-  ])
-  match reply {
-    Integer(code) =>
-      match code {
-        0 => PeriodOverQuota
-        1 => PeriodAllowed
-        2 => PeriodHitQuota
-        _ =>
-          raise @moonredis.Protocol(
-            "unknown period-limit code: " + code.to_string(),
-          )
-      }
-    _ => raise @moonredis.Protocol("a period-limit reply that is not a number")
-  }
+pub impl PeriodLimiter for PeriodLimit with fn take(self, key, now) {
+  PeriodLimit::take(self, key, now)
 }
 
 ///|

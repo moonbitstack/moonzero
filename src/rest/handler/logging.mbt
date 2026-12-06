@@ -77,15 +77,15 @@ pub fn RequestLog::render(self : RequestLog) -> String {
 }
 
 ///|
-/// The record as `logx` fields, for logging it through a `@logx.Logger` — the
-/// method and path make the entry's message, so they are not repeated here.
-pub fn RequestLog::fields(self : RequestLog) -> Array[(String, Json)] {
+/// The record as `moonlog` fields, for logging it through a `@moonlog.Logger` —
+/// the method and path make the entry's message, so they are not repeated here.
+pub fn RequestLog::fields(self : RequestLog) -> Array[(String, @moonlog.Value)] {
   [
-    ("status", Json::number(self.status.to_double())),
-    ("duration_ms", Json::number(self.duration_ms.to_double())),
-    ("request_id", Json::string(self.request_id)),
-    ("client_ip", Json::string(self.client_ip)),
-    ("user_agent", Json::string(self.user_agent)),
+    ("status", @moonlog.Value::of_int(self.status)),
+    ("duration_ms", @moonlog.Value::of_long(self.duration_ms)),
+    ("request_id", @moonlog.Value::of_str(self.request_id)),
+    ("client_ip", @moonlog.Value::of_str(self.client_ip)),
+    ("user_agent", @moonlog.Value::of_str(self.user_agent)),
   ]
 }
 
@@ -156,10 +156,10 @@ pub fn headers_json(headers : Array[(String, String)]) -> Json {
 /// upload. Non-HTTP scopes pass through without logging.
 pub fn structured_logging(
   clock : @clock.Clock,
-  logger? : @logx.Logger,
+  logger? : @moonlog.Logger,
   verbose~ : Bool = false,
 ) -> Middleware {
-  let lg = logger.unwrap_or(@logx.logx)
+  let lg = logger.unwrap_or(@moonlog_global.logger(target="rest"))
   inner => {
     (scope, receive, send) => {
       match scope {
@@ -192,10 +192,17 @@ pub fn structured_logging(
                   }
                   let fields = entry.fields()
                   if verbose {
-                    fields.push(("request_headers", request_headers))
-                    fields.push(("response_headers", headers_json(headers)))
                     fields.push(
-                      ("request_body", Json::string(body_preview(body))),
+                      ("request_headers", value_of_json(request_headers)),
+                    )
+                    fields.push(
+                      ("response_headers", value_of_json(headers_json(headers))),
+                    )
+                    fields.push(
+                      (
+                        "request_body",
+                        @moonlog.Value::of_str(body_preview(body)),
+                      ),
                     )
                   }
                   lg
@@ -251,5 +258,24 @@ fn body_preview(body : Bytes) -> String {
     text + "…"
   } else {
     text
+  }
+}
+
+///|
+fn value_of_json(json : Json) -> @moonlog.Value {
+  match json {
+    Null => @moonlog.Value::of_null()
+    True => @moonlog.Value::of_bool(true)
+    False => @moonlog.Value::of_bool(false)
+    Number(n, ..) => @moonlog.Value::of_float(n)
+    String(s) => @moonlog.Value::of_str(s)
+    Array(items) => @moonlog.Value::of_list(items.map(value_of_json))
+    Object(map) => {
+      let pairs : Array[(String, @moonlog.Value)] = []
+      for k, v in map {
+        pairs.push((k, value_of_json(v)))
+      }
+      @moonlog.Value::of_map(pairs)
+    }
   }
 }

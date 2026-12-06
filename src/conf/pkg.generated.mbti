@@ -5,7 +5,7 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "moonbitstack/moonconf/expand",
-  "moonbitstack/moonzero/logx",
+  "moonbitstack/moonlog",
 }
 
 // Values
@@ -154,12 +154,12 @@ pub(all) struct ServiceConf {
   host : String
   port : Int32
   timeout_ms : Int32
-  log_level : @logx.LogLevel
+  log_level : @moonlog.Level
 }
 pub fn ServiceConf::equal(Self, Self) -> Bool
 pub fn ServiceConf::from_json(String) -> Self raise Refused
 pub fn ServiceConf::from_yaml(String) -> Self raise Refused
-pub fn ServiceConf::new(name? : String, host? : String, port? : Int32, timeout_ms? : Int32, log_level? : @logx.LogLevel) -> Self
+pub fn ServiceConf::new(name? : String, host? : String, port? : Int32, timeout_ms? : Int32, log_level? : @moonlog.Level) -> Self
 pub fn ServiceConf::not_equal(Self, Self) -> Bool
 
 #derive(Eq, @debug.Debug)

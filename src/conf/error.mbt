@@ -79,14 +79,15 @@ fn service_conf_of(
     env="MOONZERO_TIMEOUT",
     also=["TimeoutMs"],
   )
-  let log_level = @logx.LogLevel::parse(
-    c.string(
-      "Log.Level",
-      default=def.log_level.to_string(),
-      options=log_levels,
-      env="MOONZERO_LOG_LEVEL",
-      also=["LogLevel"],
-    ),
+  let raw_level = c.string(
+    "Log.Level",
+    default=def.log_level.name(),
+    options=log_levels,
+    env="MOONZERO_LOG_LEVEL",
+    also=["LogLevel"],
   )
+  let log_level = @moonlog.Level::parse(raw_level) catch {
+    _ => raise Refused("unknown log level: " + raw_level)
+  }
   { name, host, port, timeout_ms, log_level, }
 }

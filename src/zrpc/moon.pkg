@@ -5,7 +5,8 @@ import {
   "moonbitstack/moonzero/proc",
   "moonbitstack/moonzero/conf",
   "moonbitstack/moonzero/clock",
-  "moonbitstack/moonzero/logx",
+  "moonbitstack/moonlog",
+  "moonbitstack/moonlog/global" @moonlog_global,
   "moonbitstack/moonzero/breaker",
   "moonbitstack/moonzero/shedder",
   "moonbitstack/moonzero/telemetry",
@@ -19,6 +20,5 @@ import {
 }
 
 import {
-  "moonbitstack/moonlog",
   "moonbitlang/core/encoding/utf8",
 } for "wbtest"

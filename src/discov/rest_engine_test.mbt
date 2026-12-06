@@ -50,16 +50,25 @@ fn header_of(events : Array[@moonasgi.Event], name : String) -> String {
 }
 
 ///|
+fn test_logger(
+  clock : @moonzero.Clock,
+  sink : &@moonlog.Sink,
+) -> @moonlog.Logger {
+  let hub = @moonlog.Hub::new(clock=() => clock.now() * 1_000_000L)
+  ignore(hub.add(@moonlog.Slot::new(sink, name="rest"))) catch {
+    _ => ()
+  }
+  hub.logger("rest")
+}
+
+///|
 /// A one-route app under the chain `conf` asks for, logging into `lines`.
 fn assemble(
   conf : @moonzero.RestConf,
   lines : Array[String],
 ) -> @moonasgi.AsgiApp raise @moonzero.Refused {
   let clock = @moonzero.ManualClock::new().as_clock()
-  let logger = @moonzero.Logger::new(
-    clock,
-    sink=@moonlog.Lines::new(line => lines.push(line)),
-  )
+  let logger = test_logger(clock, @moonlog.Lines::new(line => lines.push(line)))
   let app = @moonapi.App::new()
   app.get("/ping", _ctx => @moonapi.text(200, "pong"))
   app.get("/healthz", _ctx => @moonapi.text(200, "ok"))
@@ -159,7 +168,7 @@ async test "the prometheus layer records into the engine's own metric set" {
   let engine = @moonzero.RestEngine::new(
     @moonzero.RestConf::from_yaml("Name: api\nPort: 8888\n"),
     clock~,
-    logger=@moonzero.Logger::new(clock, sink=@moonlog.Discard::new()),
+    logger=test_logger(clock, @moonlog.Discard::new()),
   )
   assert_eq(engine.conf().port(), 8888)
   let app = @moonapi.App::new()
@@ -228,17 +237,18 @@ async test "shedding does not count an app's 503 as throughput" {
 ///|
 async test "the plain logging layer writes through the process logger" {
   let lines : Array[String] = []
-  let restore = @moonzero.logx.level()
+  let hub = @moonlog_global.hub()
+  let restore = hub.filter()
+  @moonlog_global.set_writer(line => lines.push(line))
   defer {
-    @moonzero.set_log_level(restore)
-    @moonzero.set_log_writer(line => println(line))
+    hub.set_filter(restore)
+    @moonlog_global.set_writer(println)
   }
-  @moonzero.set_log_writer(line => lines.push(line))
   let app = @moonzero.logging(responder(200))
   let _ = run(app, scope_at("/ping", []))
   assert_eq(lines.length(), 1)
   assert_eq(lines[0].contains("GET /ping"), true)
-  @moonzero.set_log_level(Severe)
+  @moonlog_global.set_level(@moonlog.fatal)
   let _ = run(app, scope_at("/ping", []))
   assert_eq(lines.length(), 1)
 }

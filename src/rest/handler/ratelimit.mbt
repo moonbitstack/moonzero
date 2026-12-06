@@ -3,9 +3,9 @@
 /// against a shared `TokenBucket` read at `clock.now()`, answering `429 Too Many
 /// Requests` when the bucket is empty and otherwise delegating to the wrapped app.
 /// The bucket is captured once per assembly, so its state is shared across every
-/// request this layer serves — but only within this process; use
-/// `redis_rate_limit` to share it across replicas. Non-HTTP scopes (lifespan,
-/// websocket) pass through untouched.
+/// request this layer serves — but only within this process; use `rate_limit_with`
+/// with `moonbitstack/moonredis/limit` to share it across replicas. Non-HTTP scopes
+/// (lifespan, websocket) pass through untouched.
 pub fn rate_limit(
   bucket : @limit.TokenBucket,
   clock : @clock.Clock,
@@ -29,12 +29,9 @@ pub fn rate_limit(
 }
 
 ///|
-/// Rate-limit middleware over a shared redis: `rate_limit` with the bucket in redis, so
-/// replicas behind one redis spend from one bucket. A redis that cannot be reached
-/// leaves the limiter running on its local bucket, so the layer keeps limiting either
-/// way. Non-HTTP scopes pass through untouched.
-pub fn redis_rate_limit(
-  limiter : @limit.RedisTokenLimit,
+/// Rate-limit middleware over any `@limit.TokenLimiter` (local or distributed).
+pub fn rate_limit_with(
+  limiter : &@limit.TokenLimiter,
   clock : @clock.Clock,
   refusal~ : Refusal = too_many,
 ) -> Middleware {

@@ -28,7 +28,7 @@ test "config round-trip: full JSON string -> ServiceConf (lenient loader)" {
   assert_eq(conf.host, "127.0.0.1")
   assert_eq(conf.port, 9000)
   assert_eq(conf.timeout_ms, 1500)
-  assert_eq(conf.log_level, Error)
+  assert_true(conf.log_level == @moonlog.error)
 }
 
 ///|
@@ -38,7 +38,7 @@ test "config round-trip: strict derived FromJson requires every field" {
   let conf : ServiceConf = @json.from_json(@json.parse(src))
   assert_eq(conf.name, "api")
   assert_eq(conf.port, 8080)
-  assert_eq(conf.log_level, Debug)
+  assert_true(conf.log_level == @moonlog.debug)
   // a partial object is rejected by the strict derived path
   try {
     let _ : ServiceConf = @json.from_json(@json.parse("{\"name\":\"x\"}"))
@@ -56,7 +56,7 @@ test "lenient loader fills omitted fields from new() defaults" {
   assert_eq(partial.host, "0.0.0.0")
   assert_eq(partial.port, 12000)
   assert_eq(partial.timeout_ms, 3000)
-  assert_eq(partial.log_level, Info)
+  assert_true(partial.log_level == @moonlog.info)
   // an empty object yields exactly the defaults
   assert_eq(ServiceConf::from_json("{}") == ServiceConf::new(), true)
 }
@@ -91,9 +91,9 @@ test "loader rejects malformed input" {
 
 ///|
 test "log level decodes from a JSON string, and only from the four names" {
-  assert_eq(
-    ServiceConf::from_json("{\"log_level\":\"severe\"}").log_level,
-    Severe,
+  assert_true(
+    ServiceConf::from_json("{\"log_level\":\"severe\"}").log_level ==
+    @moonlog.fatal,
   )
   // go-zero tags the level `options=[debug,info,error,severe]`, so a name outside
   // that set is a config error rather than a quiet downgrade to info
@@ -104,6 +104,6 @@ test "log level decodes from a JSON string, and only from the four names" {
   } noraise {
     _ => fail("an unknown level must not load as info")
   }
-  // LogLevel::parse itself stays lenient: it is the wire decoder, not the loader
-  assert_eq(@logx.LogLevel::parse("chatty"), Info)
+  // Level::parse accepts "severe" directly
+  assert_true(@moonlog.Level::parse("severe") == @moonlog.fatal)
 }

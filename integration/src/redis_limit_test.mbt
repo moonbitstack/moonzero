@@ -10,13 +10,13 @@
 /// admissions instead of three — which is exactly the bug this replaces.
 async test "RedisPeriodLimit: two limiters on one key share one window" {
   let redis = FakeRedis::new()
-  let a = @moonzero.RedisPeriodLimit::new(
+  let a = @redis_limit.PeriodLimit::new(
     @moonredis.Client::new(redis),
     period_secs=60,
     quota=3,
     prefix="limit/",
   )
-  let b = @moonzero.RedisPeriodLimit::new(
+  let b = @redis_limit.PeriodLimit::new(
     @moonredis.Client::new(redis),
     period_secs=60,
     quota=3,
@@ -49,7 +49,7 @@ async test "RedisPeriodLimit: two limiters on one key share one window" {
 async test "RedisPeriodLimit: the window carries the period and reopens after it" {
   let redis = FakeRedis::new()
   let client = @moonredis.Client::new(redis)
-  let lim = @moonzero.RedisPeriodLimit::new(client, period_secs=60, quota=2)
+  let lim = @redis_limit.PeriodLimit::new(client, period_secs=60, quota=2)
   assert_eq(lim.take("qwq"), PeriodAllowed)
   assert_eq(client.command([b"TTL", b"qwq"]), Integer(60))
   assert_eq(lim.take("qwq"), PeriodHitQuota)
@@ -62,13 +62,13 @@ async test "RedisPeriodLimit: the window carries the period and reopens after it
 /// The bucket is in redis, so a burst is spent between replicas, not by each of them.
 async test "RedisTokenLimit: two limiters on one key share one bucket" {
   let redis = FakeRedis::new()
-  let a = @moonzero.RedisTokenLimit::new(
+  let a = @redis_limit.TokenLimit::new(
     @moonredis.Client::new(redis),
     rate=1,
     burst=3,
     key="qwe",
   )
-  let b = @moonzero.RedisTokenLimit::new(
+  let b = @redis_limit.TokenLimit::new(
     @moonredis.Client::new(redis),
     rate=1,
     burst=3,
@@ -83,7 +83,7 @@ async test "RedisTokenLimit: two limiters on one key share one bucket" {
   assert_eq(a.allow(1000L), true)
   assert_eq(b.allow(1000L), false)
   // A bucket under a different key is untouched by any of that.
-  let other = @moonzero.RedisTokenLimit::new(
+  let other = @redis_limit.TokenLimit::new(
     @moonredis.Client::new(redis),
     rate=1,
     burst=3,
@@ -97,7 +97,7 @@ async test "RedisTokenLimit: two limiters on one key share one bucket" {
 /// back to a process-local bucket. A dead redis must not turn into unlimited traffic.
 async test "RedisTokenLimit: an unreachable redis falls back to the local bucket" {
   let redis = FakeRedis::new()
-  let lim = @moonzero.RedisTokenLimit::new(
+  let lim = @redis_limit.TokenLimit::new(
     @moonredis.Client::new(redis),
     rate=1,
     burst=2,
@@ -118,7 +118,7 @@ async test "RedisTokenLimit: an unreachable redis falls back to the local bucket
 /// a server that has forgotten the script gets it back rather than failing the request.
 async test "the limiter loads its script once and then runs it by digest" {
   let redis = FakeRedis::new()
-  let lim = @moonzero.RedisPeriodLimit::new(
+  let lim = @redis_limit.PeriodLimit::new(
     @moonredis.Client::new(redis),
     period_secs=60,
     quota=99,
@@ -134,25 +134,53 @@ async test "the limiter loads its script once and then runs it by digest" {
   assert_eq(redis.evals, 0)
 }
 
+priv struct RedisPeriod(@redis_limit.PeriodLimit)
+
+///|
+impl @limit.PeriodLimiter for RedisPeriod with take(self, key, _now) {
+  match self.0.take(key) {
+    PeriodAllowed => PeriodAllowed
+    PeriodHitQuota => PeriodHitQuota
+    PeriodOverQuota => PeriodOverQuota
+  }
+}
+
+///|
+priv struct RedisToken(@redis_limit.TokenLimit)
+
+///|
+impl @limit.TokenLimiter for RedisToken with allow(self, now) {
+  self.0.allow(now) catch {
+    _ => true
+  }
+}
+
 ///|
 /// The middleware is the shape a service actually assembles, so the sharing has to hold
 /// through it: two replicas' stacks, one quota, `429` for whoever runs out.
 async test "redis_period_limit: two assembled apps share one quota" {
   let redis = FakeRedis::new()
-  let app_a = @moonzero.redis_period_limit(
-    @moonzero.RedisPeriodLimit::new(
-      @moonredis.Client::new(redis),
-      period_secs=60,
-      quota=2,
+  let clock = @clock.Clock::new(() => 0L)
+  let app_a = @handler.period_limit_with(
+    RedisPeriod(
+      @redis_limit.PeriodLimit::new(
+        @moonredis.Client::new(redis),
+        period_secs=60,
+        quota=2,
+      ),
     ),
+    clock,
     key="shared",
   )(responder(200))
-  let app_b = @moonzero.redis_period_limit(
-    @moonzero.RedisPeriodLimit::new(
-      @moonredis.Client::new(redis),
-      period_secs=60,
-      quota=2,
+  let app_b = @handler.period_limit_with(
+    RedisPeriod(
+      @redis_limit.PeriodLimit::new(
+        @moonredis.Client::new(redis),
+        period_secs=60,
+        quota=2,
+      ),
     ),
+    clock,
     key="shared",
   )(responder(200))
   assert_eq(status_of(drive(app_a)), 200)
@@ -166,12 +194,16 @@ async test "redis_period_limit: two assembled apps share one quota" {
 /// admits rather than answering 429 to everything.
 async test "redis_period_limit: an unreachable redis admits" {
   let redis = FakeRedis::new()
-  let app = @moonzero.redis_period_limit(
-    @moonzero.RedisPeriodLimit::new(
-      @moonredis.Client::new(redis),
-      period_secs=60,
-      quota=1,
+  let clock = @clock.Clock::new(() => 0L)
+  let app = @handler.period_limit_with(
+    RedisPeriod(
+      @redis_limit.PeriodLimit::new(
+        @moonredis.Client::new(redis),
+        period_secs=60,
+        quota=1,
+      ),
     ),
+    clock,
     key="shared",
   )(responder(200))
   assert_eq(status_of(drive(app)), 200)
@@ -184,21 +216,25 @@ async test "redis_period_limit: an unreachable redis admits" {
 async test "redis_rate_limit: two assembled apps share one bucket" {
   let redis = FakeRedis::new()
   let clock = @moonzero.Clock::new(() => 0L)
-  let app_a = @moonzero.redis_rate_limit(
-    @moonzero.RedisTokenLimit::new(
-      @moonredis.Client::new(redis),
-      rate=1,
-      burst=2,
-      key="mw",
+  let app_a = @handler.rate_limit_with(
+    RedisToken(
+      @redis_limit.TokenLimit::new(
+        @moonredis.Client::new(redis),
+        rate=1,
+        burst=2,
+        key="mw",
+      ),
     ),
     clock,
   )(responder(200))
-  let app_b = @moonzero.redis_rate_limit(
-    @moonzero.RedisTokenLimit::new(
-      @moonredis.Client::new(redis),
-      rate=1,
-      burst=2,
-      key="mw",
+  let app_b = @handler.rate_limit_with(
+    RedisToken(
+      @redis_limit.TokenLimit::new(
+        @moonredis.Client::new(redis),
+        rate=1,
+        burst=2,
+        key="mw",
+      ),
     ),
     clock,
   )(responder(200))
@@ -228,8 +264,8 @@ async test "integration: two period limiters on a live redis share the window" {
   let prefix = "moonzero-ci-limit/"
   let key = "period"
   ignore(one.del([prefix + key]))
-  let a = @moonzero.RedisPeriodLimit::new(one, period_secs=60, quota=3, prefix~)
-  let b = @moonzero.RedisPeriodLimit::new(two, period_secs=60, quota=3, prefix~)
+  let a = @redis_limit.PeriodLimit::new(one, period_secs=60, quota=3, prefix~)
+  let b = @redis_limit.PeriodLimit::new(two, period_secs=60, quota=3, prefix~)
   assert_eq(a.take(key), PeriodAllowed)
   assert_eq(b.take(key), PeriodAllowed)
   assert_eq(a.take(key), PeriodHitQuota)
@@ -249,8 +285,8 @@ async test "integration: two token limiters on a live redis share the bucket" {
   let key = "moonzero-ci-limit/token"
   let keys = ["{" + key + "}.tokens", "{" + key + "}.ts"]
   ignore(one.del(keys))
-  let a = @moonzero.RedisTokenLimit::new(one, rate=1, burst=3, key~)
-  let b = @moonzero.RedisTokenLimit::new(two, rate=1, burst=3, key~)
+  let a = @redis_limit.TokenLimit::new(one, rate=1, burst=3, key~)
+  let b = @redis_limit.TokenLimit::new(two, rate=1, burst=3, key~)
   let now = 1700000000000L
   assert_eq(a.allow(now), true)
   assert_eq(b.allow(now), true)

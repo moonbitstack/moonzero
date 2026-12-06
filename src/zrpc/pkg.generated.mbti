@@ -3,6 +3,7 @@ package "moonbitstack/moonzero/zrpc"
 
 import {
   "moonbitstack/moonhttp/hpack",
+  "moonbitstack/moonlog",
   "moonbitstack/moonp8s/metric",
   "moonbitstack/moonrpc/server",
   "moonbitstack/moonrpc/wire",
@@ -10,7 +11,6 @@ import {
   "moonbitstack/moonzero/breaker",
   "moonbitstack/moonzero/clock",
   "moonbitstack/moonzero/conf",
-  "moonbitstack/moonzero/logx",
   "moonbitstack/moonzero/proc",
   "moonbitstack/moonzero/shedder",
 }
@@ -22,7 +22,7 @@ pub fn chain(Array[((Call) -> Result[Bytes, @wire.Status] raise) -> (Call) -> Re
 
 pub fn client_breaker(@breaker.Breaker) -> ((Call) -> Result[Bytes, @wire.Status] raise) -> (Call) -> Result[Bytes, @wire.Status] raise
 
-pub fn client_duration(@clock.Clock, logger? : @logx.Logger, slow_ms? : Int64, mute? : Array[String]) -> ((Call) -> Result[Bytes, @wire.Status] raise) -> (Call) -> Result[Bytes, @wire.Status] raise
+pub fn client_duration(@clock.Clock, logger? : @moonlog.Logger, slow_ms? : Int64, mute? : Array[String]) -> ((Call) -> Result[Bytes, @wire.Status] raise) -> (Call) -> Result[Bytes, @wire.Status] raise
 
 pub fn client_interceptors(@conf.RpcClientMiddlewaresConf, ClientDeps) -> Array[((Call) -> Result[Bytes, @wire.Status] raise) -> (Call) -> Result[Bytes, @wire.Status] raise]
 
@@ -44,11 +44,11 @@ pub fn server_interceptors(@conf.RpcServerMiddlewaresConf, ServerDeps) -> Array[
 
 pub fn server_prometheus(RpcMetrics, @clock.Clock) -> ((Call) -> Result[Bytes, @wire.Status] raise) -> (Call) -> Result[Bytes, @wire.Status] raise
 
-pub fn server_recover(logger? : @logx.Logger) -> ((Call) -> Result[Bytes, @wire.Status] raise) -> (Call) -> Result[Bytes, @wire.Status] raise
+pub fn server_recover(logger? : @moonlog.Logger) -> ((Call) -> Result[Bytes, @wire.Status] raise) -> (Call) -> Result[Bytes, @wire.Status] raise
 
 pub fn server_shedding(@shedder.Shedder) -> ((Call) -> Result[Bytes, @wire.Status] raise) -> (Call) -> Result[Bytes, @wire.Status] raise
 
-pub fn server_stat(@clock.Clock, conf? : StatConf, logger? : @logx.Logger) -> ((Call) -> Result[Bytes, @wire.Status] raise) -> (Call) -> Result[Bytes, @wire.Status] raise
+pub fn server_stat(@clock.Clock, conf? : StatConf, logger? : @moonlog.Logger) -> ((Call) -> Result[Bytes, @wire.Status] raise) -> (Call) -> Result[Bytes, @wire.Status] raise
 
 pub fn server_timeout(Int64, @clock.Clock, methods? : Array[MethodTimeout]) -> ((Call) -> Result[Bytes, @wire.Status] raise) -> (Call) -> Result[Bytes, @wire.Status] raise
 

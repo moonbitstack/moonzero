@@ -2,7 +2,7 @@
 // default, optional, options and range rules, and the service, REST and RPC
 // configuration records themselves.
 import {
-  "moonbitstack/moonzero/logx",
+  "moonbitstack/moonlog",
   "moonbitstack/moonconf",
   "moonbitstack/moonconf/expand",
   "moonbitlang/core/env",

@@ -1,7 +1,7 @@
 ///|
 /// A logger nobody reads, so a test never touches the process logger.
-fn quiet_logger(clock : @clock.Clock) -> @logx.Logger {
-  @logx.Logger::new(clock, sink=@moonlog.Discard::new())
+fn quiet_logger(_clock : @clock.Clock) -> @moonlog.Logger {
+  @moonlog.Hub::new().logger("zrpc")
 }
 
 ///|

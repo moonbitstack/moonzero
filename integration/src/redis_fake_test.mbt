@@ -172,9 +172,9 @@ fn FakeRedis::eval(
   keys : Array[Bytes],
   argv : Array[Bytes],
 ) -> @resp.RespValue raise {
-  if source == @moonzero.period_script {
+  if source == @redis_limit.period_script {
     self.eval_period(keys, argv)
-  } else if source == @moonzero.token_script {
+  } else if source == @redis_limit.token_script {
     self.eval_token(keys, argv)
   } else {
     Error("ERR this fake only evaluates moonzero's two limiter scripts")

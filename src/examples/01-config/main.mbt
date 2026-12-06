@@ -24,22 +24,21 @@ fn main {
     println("from_yaml: " + describe(from_yaml))
 
     // LogLevel derives Compare in verbosity order, so thresholds test directly.
-    let debug = @moonzero.LogLevel::parse("debug")
-    let error = @moonzero.LogLevel::parse("error")
+    let debug = @moonlog.Level::parse("debug")
+    let error = @moonlog.Level::parse("error")
     println(
       "log levels: " +
-      debug.to_string() +
+      debug.name +
       " < " +
-      error.to_string() +
+      error.name +
       " = " +
-      (debug < error).to_string(),
+      (debug.value < error.value).to_string(),
     )
     println(
-      "unknown level falls back to: " +
-      @moonzero.LogLevel::parse("verbose").to_string(),
+      "unknown level falls back to: " + @moonlog.Level::parse("verbose").name,
     )
   } catch {
-    Refused(msg) => println("config error: " + msg)
+    e => println("config error: " + e.to_string())
   }
 
   // The YAML etc/*.yaml is written in, read by moonjson into the same
@@ -65,5 +64,5 @@ fn describe(conf : @moonzero.ServiceConf) -> String {
   " timeout=" +
   conf.timeout_ms.to_string() +
   "ms level=" +
-  conf.log_level.to_string()
+  conf.log_level.name()
 }

@@ -14,7 +14,7 @@ pub(all) struct Layer {
 pub struct RestEngine {
   conf : @conf.RestConf
   clock : @clock.Clock
-  logger : @logx.Logger
+  logger : @moonlog.Logger
   metrics : @handler.ServerMetrics
   conns : @limit.MaxConns
   circuit : @breaker.Breaker
@@ -37,7 +37,7 @@ pub struct RestEngine {
 pub fn RestEngine::new(
   conf : @conf.RestConf,
   clock~ : @clock.Clock = @clock.Clock::system(),
-  logger? : @logx.Logger,
+  logger? : @moonlog.Logger,
   metrics? : @handler.ServerMetrics,
   usage? : () -> Int64,
   tracer? : @trace.Tracer,
@@ -48,8 +48,8 @@ pub fn RestEngine::new(
       "signature is strict but no private keys are configured",
     )
   }
-  let logger = logger.unwrap_or(@logx.logx)
-  logger.set_level(conf.service.log_level)
+  let logger = logger.unwrap_or(@moonlog_global.logger(target="rest"))
+  logger.hub().set_level(conf.service.log_level)
   let metrics = match metrics {
     Some(metrics) => metrics
     None =>

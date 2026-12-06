@@ -68,8 +68,8 @@ fn start_server_span(
 /// `Internal` instead of reaching the transport, and logged with its method so the
 /// reason is not lost. A handler itself cannot raise — the transport hands it a
 /// request and takes back bytes — but a layer added below can.
-pub fn server_recover(logger? : @logx.Logger) -> Interceptor {
-  let lg = logger.unwrap_or(@logx.logx)
+pub fn server_recover(logger? : @moonlog.Logger) -> Interceptor {
+  let lg = logger.unwrap_or(@moonlog_global.logger(target="zrpc"))
   inner => {
     call => {
       let result : Result[Result[Bytes, @moonrpc.Status], Error] = Ok(
@@ -113,9 +113,9 @@ pub fn StatConf::new(
 pub fn server_stat(
   clock : @clock.Clock,
   conf~ : StatConf = StatConf::new(),
-  logger? : @logx.Logger,
+  logger? : @moonlog.Logger,
 ) -> Interceptor {
-  let lg = logger.unwrap_or(@logx.logx)
+  let lg = logger.unwrap_or(@moonlog_global.logger(target="zrpc"))
   inner => {
     call => {
       let started = clock.now()

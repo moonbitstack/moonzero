@@ -3,7 +3,7 @@
 import {
   "moonbitstack/moonzero/clock",
   "moonbitstack/moonzero/proc",
-  "moonbitstack/moonzero/logx",
+  "moonbitstack/moonlog",
   "moonbitstack/moonzero/telemetry",
   "moonbitstack/moonzero/breaker",
   "moonbitstack/moonzero/shedder",

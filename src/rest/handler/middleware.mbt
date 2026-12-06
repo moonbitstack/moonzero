@@ -328,7 +328,10 @@ pub async fn read_body(receive : @moonasgi.Receive) -> Bytes {
 pub fn logging(inner : @moonasgi.AsgiApp) -> @moonasgi.AsgiApp {
   (scope, receive, send) => {
     match scope {
-      Http(hs) => @logx.logx.info(hs.http_method + " " + hs.path)
+      Http(hs) =>
+        @moonlog_global.logger(target="rest").info(
+          hs.http_method + " " + hs.path,
+        )
       _ => ()
     }
     inner(scope, receive, send)

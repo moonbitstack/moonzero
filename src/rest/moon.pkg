@@ -3,7 +3,8 @@
 // layer, the server it runs on moonasgi, and route groups.
 import {
   "moonbitstack/moonzero/clock",
-  "moonbitstack/moonzero/logx",
+  "moonbitstack/moonlog",
+  "moonbitstack/moonlog/global" @moonlog_global,
   "moonbitstack/moonzero/breaker",
   "moonbitstack/moonzero/shedder",
   "moonbitstack/moonzero/conf",

@@ -109,11 +109,11 @@ pub fn status_name(status : @moonrpc.Status) -> String {
 /// a payment call is.
 pub fn client_duration(
   clock : @clock.Clock,
-  logger? : @logx.Logger,
+  logger? : @moonlog.Logger,
   slow_ms~ : Int64 = 500L,
   mute~ : Array[String] = [],
 ) -> Interceptor {
-  let lg = logger.unwrap_or(@logx.logx)
+  let lg = logger.unwrap_or(@moonlog_global.logger(target="zrpc"))
   inner => {
     call => {
       let started = clock.now()

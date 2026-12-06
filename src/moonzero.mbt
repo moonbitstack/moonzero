@@ -8,19 +8,7 @@ pub using @clock {type Clock, type ManualClock}
 pub using @proc {type ShutdownCoordinator}
 
 ///|
-pub using @logx {
-  type Logger,
-  type LogLevel,
-  duration_key,
-  entry,
-  level_name,
-  logx,
-  message_key,
-  set_log_level,
-  set_log_sink,
-  set_log_writer,
-  stamp_key,
-}
+pub using @moonlog {type Logger, type Level}
 
 ///|
 pub using @handler {
@@ -122,11 +110,9 @@ pub using @limit {
   type MaxConns,
   type PeriodLimit,
   type PeriodResult,
-  type RedisPeriodLimit,
-  type RedisTokenLimit,
   type TokenBucket,
-  period_script,
-  token_script,
+  trait PeriodLimiter,
+  trait TokenLimiter,
 }
 
 ///|
@@ -158,11 +144,11 @@ pub using @handler {
   metrics_handler,
   mount_metrics,
   period_limit,
+  period_limit_with,
   plain_text,
   rate_limit,
+  rate_limit_with,
   recovery,
-  redis_period_limit,
-  redis_rate_limit,
   refusal,
   request_id,
   shedding,
