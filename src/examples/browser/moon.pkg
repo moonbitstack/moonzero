@@ -13,11 +13,7 @@ import {
 }
 
 options(
-  link: {
-    "wasm": {
-      "export-memory-name": "memory",
-    },
-  },
+  link: { "wasm": { "export-memory-name": "memory" } },
 )
 
 pkgtype(kind: "foreign_library")

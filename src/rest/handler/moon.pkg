@@ -44,12 +44,20 @@ warnings = "-unused_package"
 
 options(
   targets: {
+    "auth_wbtest.mbt": [ "native", "wasm", "js" ],
     "files_wbtest.mbt": [ "native", "wasm", "js" ],
+    "fixture_async_wbtest.mbt": [ "native", "wasm", "js" ],
+    "fixture_wbtest.mbt": [ "native", "wasm", "js" ],
     "gunzip_wbtest.mbt": [ "native", "wasm", "js" ],
+    "jwt_wbtest.mbt": [ "native", "wasm", "js" ],
+    "limits_wbtest.mbt": [ "native", "wasm", "js" ],
     "logging_wbtest.mbt": [ "native", "wasm", "js" ],
     "metrics_wbtest.mbt": [ "native", "wasm", "js" ],
     "mid_wbtest.mbt": [ "native", "wasm", "js" ],
     "middleware_wbtest.mbt": [ "native", "wasm", "js" ],
+    "refusal_wbtest.mbt": [ "native", "wasm", "js" ],
+    "rsa_wbtest.mbt": [ "native", "wasm", "js" ],
     "signature_wbtest.mbt": [ "native", "wasm", "js" ],
+    "tracing_wbtest.mbt": [ "native", "wasm", "js" ],
   },
 )

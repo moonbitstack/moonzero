@@ -29,6 +29,8 @@ warnings = "-unused_package"
 
 options(
   targets: {
+    "engine_wbtest.mbt": [ "native", "wasm", "js" ],
+    "fixture_wbtest.mbt": [ "native", "wasm", "js" ],
     "group_wbtest.mbt": [ "native", "wasm", "js" ],
     "hoops_wbtest.mbt": [ "native", "wasm", "js" ],
     "server_wbtest.mbt": [ "native", "wasm", "js" ],

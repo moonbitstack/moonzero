@@ -12,7 +12,5 @@ import {
 warnings = "-unused_package"
 
 options(
-  targets: {
-    "sql_wbtest.mbt": [ "native", "wasm", "js" ],
-  },
+  targets: { "sql_wbtest.mbt": [ "native", "wasm", "js" ] },
 )

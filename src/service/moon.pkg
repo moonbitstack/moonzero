@@ -11,7 +11,5 @@ import {
 warnings = "-unused_package"
 
 options(
-  targets: {
-    "service_wbtest.mbt": [ "native", "wasm", "js" ],
-  },
+  targets: { "service_wbtest.mbt": [ "native", "wasm", "js" ] },
 )

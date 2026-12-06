@@ -7,7 +7,5 @@ import {
 }
 
 options(
-  targets: {
-    "fx_wbtest.mbt": [ "native", "wasm", "js" ],
-  },
+  targets: { "fx_wbtest.mbt": [ "native", "wasm", "js" ] },
 )
