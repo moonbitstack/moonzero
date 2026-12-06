@@ -36,6 +36,7 @@ let loads : Array[Int32] = [0, 0, 0]
 /// The generator is seeded from the four numbers, so the same sliders always draw
 /// the same sequence — a page that reran with a fresh random seed on every input
 /// event would look alive and show nothing.
+#export_name("mz_lab_p2c")
 pub fn mz_lab_p2c(
   lat_a : Int32,
   lat_b : Int32,
@@ -80,6 +81,7 @@ pub fn mz_lab_p2c(
 
 ///|
 /// How many calls the picker sent to instance `slot` in the last run.
+#export_name("mz_lab_p2c_picks")
 pub fn mz_lab_p2c_picks(slot : Int32) -> Int32 {
   if slot < 0 || slot > 2 {
     0
@@ -90,6 +92,7 @@ pub fn mz_lab_p2c_picks(slot : Int32) -> Int32 {
 
 ///|
 /// The load the picker ended the run with for instance `slot`.
+#export_name("mz_lab_p2c_load")
 pub fn mz_lab_p2c_load(slot : Int32) -> Int32 {
   if slot < 0 || slot > 2 {
     0
@@ -110,6 +113,7 @@ let refused : Ref[Int32] = { val: 0, }
 /// own clock has; the count the function is asked for is kept as a fraction and
 /// carried, so a demand of 80 a second is eight requests every hundred milliseconds
 /// rather than a rounded burst once a second.
+#export_name("mz_lab_bucket")
 pub fn mz_lab_bucket(rate : Int32, burst : Int32, demand : Int32) -> Int32 {
   let bucket = @limit.TokenBucket::new(
     rate.to_double(),
@@ -139,6 +143,7 @@ pub fn mz_lab_bucket(rate : Int32, burst : Int32, demand : Int32) -> Int32 {
 
 ///|
 /// How many of the offered requests the last run turned away.
+#export_name("mz_lab_bucket_refused")
 pub fn mz_lab_bucket_refused() -> Int32 {
   refused.val
 }

@@ -5,3 +5,9 @@ import {
   "moonbitstack/moonward",
   "moonbitlang/async",
 }
+
+options(
+  targets: {
+    "fx_wbtest.mbt": [ "native", "wasm", "js" ],
+  },
+)

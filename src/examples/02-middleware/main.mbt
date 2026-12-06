@@ -102,7 +102,7 @@ async fn drive(
         status.val = s
         out.val = h
       }
-      HttpResponseBody(body=b, ..) => body.write_bytes(b)
+      HttpResponseBody(body=b, ..) => body.write_bytesview(b)
       _ => ()
     }
   }

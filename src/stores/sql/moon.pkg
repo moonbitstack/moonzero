@@ -8,3 +8,11 @@ import {
   "moonbitlang/async",
   "moonbitstack/moondb",
 } for "wbtest"
+
+warnings = "-unused_package"
+
+options(
+  targets: {
+    "sql_wbtest.mbt": [ "native", "wasm", "js" ],
+  },
+)

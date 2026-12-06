@@ -3,3 +3,9 @@
 import {
   "moonbitlang/async",
 }
+
+options(
+  targets: {
+    "mr_wbtest.mbt": [ "native", "wasm", "js" ],
+  },
+)

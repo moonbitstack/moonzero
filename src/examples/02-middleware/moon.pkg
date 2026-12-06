@@ -6,7 +6,6 @@ import {
   "moonbitstack/moonzero",
   "moonbitstack/moonapi",
   "moonbitstack/moonasgi",
-  "moonbitlang/async",
 }
 
 pkgtype(kind: "executable")

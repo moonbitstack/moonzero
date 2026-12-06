@@ -8,7 +8,7 @@ test "rpc server registers and dispatches a method by gRPC path" {
     // echo handler: prepend a byte so we can prove the handler actually ran
     let buf = Buffer()
     buf.write_byte(b'\x2a')
-    buf.write_bytes(req[:])
+    buf.write_bytesview(req[:])
     buf.to_bytes()
   })
   assert_eq(desc.path(), "/hello.Greeter/SayHello")

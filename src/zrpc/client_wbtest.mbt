@@ -2,8 +2,8 @@
 /// Concatenate two byte strings (test helper).
 fn bcat(a : Bytes, b : Bytes) -> Bytes {
   let buf = Buffer()
-  buf.write_bytes(a)
-  buf.write_bytes(b)
+  buf.write_bytesview(a)
+  buf.write_bytesview(b)
   buf.to_bytes()
 }
 
@@ -81,7 +81,7 @@ test "zrpc bidi handler may defer all replies to on_end" {
       on_end: () => {
         let buf = Buffer()
         for p in parts {
-          buf.write_bytes(p)
+          buf.write_bytesview(p)
         }
         [buf.to_bytes()]
       },
@@ -218,7 +218,7 @@ test "zrpc client-streaming call collects every request message" {
     buf.write_byte((msgs.length() + 0x30).to_byte())
     buf.write_byte(b':')
     for m in msgs {
-      buf.write_bytes(m)
+      buf.write_bytesview(m)
     }
     buf.to_bytes()
   })
@@ -278,8 +278,8 @@ test "zrpc unary call goes through the h2c transport" {
   .group("hello.Greeter")
   .register("SayHello", req => {
     let buf = Buffer()
-    buf.write_bytes(b"hello, ")
-    buf.write_bytes(req[:])
+    buf.write_bytesview(b"hello, ")
+    buf.write_bytesview(req[:])
     buf.to_bytes()
   })
   let ch = RpcChannel::connect(server)

@@ -8,7 +8,6 @@ import {
   "moonbitstack/moonasgi",
   "moonbitstack/moonbase/base16",
   "moonbitstack/moontel",
-  "moonbitlang/async",
 }
 
 pkgtype(kind: "executable")

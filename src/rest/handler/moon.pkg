@@ -39,3 +39,17 @@ import {
   "moonbitstack/moonlog",
   "moonbitlang/async",
 } for "wbtest"
+
+warnings = "-unused_package"
+
+options(
+  targets: {
+    "files_wbtest.mbt": [ "native", "wasm", "js" ],
+    "gunzip_wbtest.mbt": [ "native", "wasm", "js" ],
+    "logging_wbtest.mbt": [ "native", "wasm", "js" ],
+    "metrics_wbtest.mbt": [ "native", "wasm", "js" ],
+    "mid_wbtest.mbt": [ "native", "wasm", "js" ],
+    "middleware_wbtest.mbt": [ "native", "wasm", "js" ],
+    "signature_wbtest.mbt": [ "native", "wasm", "js" ],
+  },
+)

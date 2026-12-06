@@ -15,14 +15,9 @@ import {
 options(
   link: {
     "wasm": {
-      "exports": [
-        "mz_lab_p2c",
-        "mz_lab_p2c_picks",
-        "mz_lab_p2c_load",
-        "mz_lab_bucket",
-        "mz_lab_bucket_refused",
-      ],
       "export-memory-name": "memory",
     },
   },
 )
+
+pkgtype(kind: "foreign_library")

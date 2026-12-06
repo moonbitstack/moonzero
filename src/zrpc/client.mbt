@@ -304,7 +304,7 @@ fn BidiCall::absorb(
   frames : Array[@http2.Frame],
 ) -> Array[Bytes] raise {
   let acc = Buffer()
-  acc.write_bytes(self.pending)
+  acc.write_bytesview(self.pending)
   for f in frames {
     match f {
       Headers(stream_id~, fragment~, ..) =>
@@ -317,7 +317,7 @@ fn BidiCall::absorb(
         }
       Data(stream_id~, data~, ..) =>
         if stream_id == self.sid {
-          acc.write_bytes(data)
+          acc.write_bytesview(data)
         }
       _ => ()
     }
@@ -477,7 +477,7 @@ fn RpcChannel::collect_reply(
         }
       Data(stream_id~, data~, ..) =>
         if stream_id == sid {
-          body.write_bytes(data)
+          body.write_bytesview(data)
         }
       _ => ()
     }

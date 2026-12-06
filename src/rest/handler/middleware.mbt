@@ -311,7 +311,7 @@ pub async fn read_body(receive : @moonasgi.Receive) -> Bytes {
   while more {
     match receive() {
       HttpRequest(body=chunk, more_body=next) => {
-        body.write_bytes(chunk)
+        body.write_bytesview(chunk)
         more = next
       }
       _ => more = false

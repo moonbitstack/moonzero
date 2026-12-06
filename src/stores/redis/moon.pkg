@@ -11,3 +11,11 @@ import {
   "moonbitstack/moonredis/resp",
   "moonbitlang/async",
 } for "wbtest"
+
+warnings = "-unused_package"
+
+options(
+  targets: {
+    "redis_wbtest.mbt": [ "native", "wasm", "js" ],
+  },
+)

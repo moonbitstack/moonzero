@@ -24,3 +24,13 @@ import {
   "moonbitstack/moonapi/ctx",
   "moonbitlang/async",
 } for "wbtest"
+
+warnings = "-unused_package"
+
+options(
+  targets: {
+    "group_wbtest.mbt": [ "native", "wasm", "js" ],
+    "hoops_wbtest.mbt": [ "native", "wasm", "js" ],
+    "server_wbtest.mbt": [ "native", "wasm", "js" ],
+  },
+)

@@ -6,7 +6,6 @@ import {
   "moonbitstack/moonzero",
   "moonbitstack/moonzero/discov",
   "moonbitstack/moonsd/memory",
-  "moonbitlang/async",
   "moonbitlang/async/fs",
 }
 

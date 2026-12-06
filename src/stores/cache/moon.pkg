@@ -11,3 +11,11 @@ import {
   "moonbitlang/async",
   "moonbitlang/core/encoding/utf8",
 } for "wbtest"
+
+warnings = "-unused_package"
+
+options(
+  targets: {
+    "cache_wbtest.mbt": [ "native", "wasm", "js" ],
+  },
+)

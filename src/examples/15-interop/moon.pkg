@@ -6,7 +6,6 @@ import {
   "moonbitstack/moonzero/conf",
   "moonbitstack/moonzero/zrpc",
   "moonbitstack/moonzero/zrpc/socket",
-  "moonbitlang/async",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
 }
