@@ -5,8 +5,8 @@ import {
   "moonbitlang/core/json",
   "moonbitstack/moonapi",
   "moonbitstack/moonapi/ctx",
-  "moonbitstack/moonasgi-mid",
   "moonbitstack/moonasgi/http",
+  "moonbitstack/moonasgi/mid",
   "moonbitstack/moonasgi/spec",
   "moonbitstack/mooncred/jwt",
   "moonbitstack/moonknob",
@@ -75,7 +75,7 @@ pub fn jwt_sign(Map[String, @json.Json], String, typ? : String?, extra? : Map[St
 
 pub fn jwt_verify(String, String, Int64, policy? : @jwt.Policy) -> Map[String, @json.Json] raise @jwt.Refused
 
-pub fn layer(&@moonasgi-mid.Layer) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
+pub fn layer(&@mid.Layer) -> (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
 pub fn logging(async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
