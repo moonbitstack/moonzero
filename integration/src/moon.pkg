@@ -6,7 +6,6 @@ import {
   "moonbitstack/moonzero/clock",
   "moonbitstack/moonzero/rest/handler",
   "moonbitstack/moonredis/limit" @redis_limit,
-  "moonbitstack/moonapi",
   "moonbitstack/moonasgi",
   "moonbitstack/moonconsul/fetch",
   "moonbitstack/moonconsul/sd" @consul_sd,
@@ -21,7 +20,6 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
-  "moonbitstack/moonlog",
   "moonbitstack/moonbase/base16",
   "moonbitstack/mooncrypt/hash/sha2",
 } for "test"

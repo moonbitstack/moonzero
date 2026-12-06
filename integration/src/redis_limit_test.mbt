@@ -134,10 +134,11 @@ async test "the limiter loads its script once and then runs it by digest" {
   assert_eq(redis.evals, 0)
 }
 
+///|
 priv struct RedisPeriod(@redis_limit.PeriodLimit)
 
 ///|
-impl @limit.PeriodLimiter for RedisPeriod with take(self, key, _now) {
+impl @limit.PeriodLimiter for RedisPeriod with fn take(self, key, _now) {
   match self.0.take(key) {
     PeriodAllowed => PeriodAllowed
     PeriodHitQuota => PeriodHitQuota
@@ -149,10 +150,43 @@ impl @limit.PeriodLimiter for RedisPeriod with take(self, key, _now) {
 priv struct RedisToken(@redis_limit.TokenLimit)
 
 ///|
-impl @limit.TokenLimiter for RedisToken with allow(self, now) {
+impl @limit.TokenLimiter for RedisToken with fn allow(self, now) {
   self.0.allow(now) catch {
     _ => true
   }
+}
+
+///|
+fn plain_scope() -> @moonasgi.Scope {
+  @moonasgi.Scope::Http(@moonasgi.HttpScope::new(http_method="GET", path="/"))
+}
+
+///|
+fn responder(status : Int32) -> @moonasgi.AsgiApp {
+  (_s, _r, snd) => {
+    snd(@moonasgi.Event::HttpResponseStart(status~, headers=[], trailers=false))
+    snd(@moonasgi.Event::HttpResponseBody(body=b"", more_body=false))
+  }
+}
+
+///|
+async fn drive(app : @moonasgi.AsgiApp) -> Array[@moonasgi.Event] {
+  let sent : Array[@moonasgi.Event] = []
+  app(plain_scope(), fn() { @moonasgi.Event::HttpDisconnect }, fn(e) {
+    sent.push(e)
+  })
+  sent
+}
+
+///|
+fn status_of(events : Array[@moonasgi.Event]) -> Int32 {
+  for e in events {
+    match e {
+      HttpResponseStart(status~, ..) => return status
+      _ => ()
+    }
+  }
+  0
 }
 
 ///|
