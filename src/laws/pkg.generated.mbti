@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonzero/laws"
+
+// Values
+pub fn clamp_error_permille(Int32) -> Int32
+
+pub fn load_shed_headroom(Int32, Int32) -> Int32
+
+pub fn should_trip_breaker(Int32, Int32) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

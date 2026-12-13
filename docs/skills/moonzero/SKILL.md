@@ -165,3 +165,8 @@ reach the server, and returns to the shared one when a probe finds it again.
 - **A file set is data, not a directory.** `Files::add` puts bytes in a value and
   `file_server` serves them under a prefix; `rest/files` loads a directory at start-up
   and needs a file system, so it is native only.
+
+
+## Formal invariants & testing
+
+`moonbitstack/moonzero/laws` verifies breaker error-rate permille clamping (`clamp_error_permille`), trip thresholds (`should_trip_breaker`), and load-shedding headroom (`load_shed_headroom`) with `moon prove src/laws`. Wire services with `@moondi` and test with `@moontest`.

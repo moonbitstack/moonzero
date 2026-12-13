@@ -26,7 +26,7 @@
 <header class="bar">
   <a class="mark" href="index.html">moonzero</a>
   <span class="mode">· control plane</span>
-  <span class="facts">v0.16.3  ·  47 packages  ·  4 targets  ·  Apache-2.0</span>
+  <span class="facts">v0.16.4  ·  47 packages  ·  4 targets  ·  Apache-2.0</span>
   <span class="spacer"></span>
   <span class="crumb"><b>skills</b></span>
   <nav class="pages" aria-label="Sections">
@@ -155,7 +155,9 @@ fn guarded_call(
 <ul>
 <li><strong>A file set is data, not a directory.</strong> <code>Files::add</code> puts bytes in a value and</li>
 </ul>
-<p><code>file_server</code> serves them under a prefix; <code>rest/files</code> loads a directory at start-up and needs a file system, so it is native only.</p></div>
+<p><code>file_server</code> serves them under a prefix; <code>rest/files</code> loads a directory at start-up and needs a file system, so it is native only.</p>
+<h2>Formal invariants &amp; testing</h2>
+<p><code>moonbitstack/moonzero/laws</code> verifies breaker error-rate permille clamping (<code>clamp_error_permille</code>), trip thresholds (<code>should_trip_breaker</code>), and load-shedding headroom (<code>load_shed_headroom</code>) with <code>moon prove src/laws</code>. Wire services with <code>@moondi</code> and test with <code>@moontest</code>.</p></div>
   </div>
 </main>
 <style>

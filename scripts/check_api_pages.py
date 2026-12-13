@@ -115,7 +115,7 @@ def package_dirs():
     for pkg in sorted(SRC.rglob("moon.pkg")):
         d = pkg.parent
         parts = d.relative_to(SRC).parts
-        if parts and ("examples" in parts or parts[0] == "internal"):
+        if parts and ("examples" in parts or parts[0] in ("internal", "laws")):
             continue
         out.append(d)
     return out

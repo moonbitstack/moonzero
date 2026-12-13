@@ -1,0 +1,3 @@
+predicate valid_error_permille(rate : Int) {
+  rate >= 0 && rate <= 10000
+}
