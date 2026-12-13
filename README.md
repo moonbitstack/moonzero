@@ -299,7 +299,7 @@ assert_eq(
 
 ## Stores
 
-`stores/cache` is cache-aside over any `Store`: a miss loads once, the answer is
+`stores/cache` is cache-aside over any `Store` (with `collection.Cache` backed by `moonkart` for local LRU/expiry): a miss loads once, the answer is
 written back, and every other caller for that key waits for the one load.
 
 ```moonbit
