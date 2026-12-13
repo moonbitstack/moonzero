@@ -21,3 +21,8 @@ import {
   "moonbitstack/moonzero/threading",
   "moonbitstack/moonzero/service",
 }
+
+import {
+  "moonbitstack/moondi",
+  "moonbitstack/moontest",
+} for "test"

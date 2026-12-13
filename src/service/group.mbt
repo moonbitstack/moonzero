@@ -21,12 +21,35 @@ pub fn Service::new(name : String, start : async () -> Unit) -> Service {
 /// process running.
 pub struct ServiceGroup {
   services : Array[Service]
+  mut di_container : @moondi.Container?
 }
 
 ///|
 /// A group with nothing in it.
 pub fn ServiceGroup::new() -> ServiceGroup {
-  { services: [], }
+  { services: [], di_container: None, }
+}
+
+///|
+pub fn ServiceGroup::with_container(
+  self : ServiceGroup,
+  container : @moondi.Container,
+) -> ServiceGroup {
+  self.di_container = Some(container)
+  self
+}
+
+///|
+pub fn ServiceGroup::di_container(self : ServiceGroup) -> @moondi.Container? {
+  self.di_container
+}
+
+///|
+pub fn ServiceGroup::open_di_scope(self : ServiceGroup) -> @moondi.Scope? {
+  match self.di_container {
+    Some(c) => Some(c.open_scope())
+    None => None
+  }
 }
 
 ///|

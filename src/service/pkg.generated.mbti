@@ -1,6 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonbitstack/moonzero/service"
 
+import {
+  "moonbitstack/moondi",
+}
+
 // Values
 
 // Errors
@@ -14,12 +18,16 @@ pub fn Service::new(String, async () -> Unit) -> Self
 
 pub struct ServiceGroup {
   services : Array[Service]
+  mut di_container : @moondi.Container?
 }
 pub fn ServiceGroup::add(Self, Service) -> Unit
 pub fn ServiceGroup::add_fn(Self, String, async () -> Unit) -> Unit
+pub fn ServiceGroup::di_container(Self) -> @moondi.Container?
 pub fn ServiceGroup::names(Self) -> Array[String]
 pub fn ServiceGroup::new() -> Self
+pub fn ServiceGroup::open_di_scope(Self) -> @moondi.Scope?
 pub async fn ServiceGroup::start(Self) -> Unit
+pub fn ServiceGroup::with_container(Self, @moondi.Container) -> Self
 
 // Type aliases
 

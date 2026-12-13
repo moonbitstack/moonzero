@@ -370,6 +370,10 @@ trace without a collector.
 assert_eq(engine.metrics().request_count("/api/v1/ping", "GET", 200), 0.0)
 ```
 
+## Conformance
+
+`moonzero` targets go-zero microservice patterns (REST + zRPC, adaptive shedding, circuit breaking, P2C load balancing, OpenTelemetry + Prometheus observability) and cross-target verification (`wasm`, `wasm-gc`, `js`, `native`) with `moontest`.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).

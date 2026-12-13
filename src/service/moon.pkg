@@ -2,6 +2,7 @@
 // cancelled, and the group owns their lifetimes together.
 import {
   "moonbitlang/async",
+  "moonbitstack/moondi",
 }
 
 import {
