@@ -2,6 +2,7 @@
 package "moonbitstack/moonzero/collection"
 
 import {
+  "moonbitstack/moonkart",
   "moonbitstack/moonzero/clock",
 }
 
@@ -13,11 +14,8 @@ import {
 pub struct Cache[K, V] {
   limit : Int32
   ttl_ms : Int64
-  clock : @clock.Clock
-  entries : Map[K, Entry[V]]
-  links : Map[K, Link[K]]
-  mut head : K?
-  mut tail : K?
+  inner : @moonkart.Cache[K, V]
+  recency : Array[K]
 }
 pub fn[K : Hash + Eq, V] Cache::contains(Self[K, V], K) -> Bool
 pub fn[K : Hash + Eq, V] Cache::get(Self[K, V], K) -> V?
@@ -28,10 +26,6 @@ pub fn[K : Hash + Eq, V] Cache::new(limit? : Int32, ttl_ms? : Int64, clock? : @c
 pub fn[K : Hash + Eq, V] Cache::remove(Self[K, V], K) -> Unit
 pub fn[K : Hash + Eq, V] Cache::set(Self[K, V], K, V) -> Unit
 pub fn[K : Hash + Eq, V] Cache::set_until(Self[K, V], K, V, Int64) -> Unit
-
-type Entry[V]
-
-type Link[K]
 
 pub struct Ring[T] {
   slots : Array[T?]

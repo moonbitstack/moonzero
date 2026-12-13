@@ -3,4 +3,5 @@
 // the most recent samples.
 import {
   "moonbitstack/moonzero/clock",
+  "moonbitstack/moonkart",
 }
