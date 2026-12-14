@@ -80,8 +80,28 @@ pub fn ServiceGroup::names(self : ServiceGroup) -> Array[String] {
 /// A service that fails cancels the others, so a group either runs or reports what
 /// stopped it — it never leaves a member behind.
 pub async fn ServiceGroup::start(self : ServiceGroup) -> Unit {
+  if self.di_container is Some(c) {
+    c.start()
+  }
   let runs : Array[async () -> Unit] = self.services.map(service => {
     service.start
   })
-  let _ = @async.all(runs)
+  let mut failure : Error? = None
+  let _ = @async.all(runs) catch {
+    err => {
+      failure = Some(err)
+      []
+    }
+  }
+  match (self.di_container, failure) {
+    (Some(c), Some(err)) => {
+      c.stop(failure=err) catch {
+        _ => ()
+      }
+      raise err
+    }
+    (Some(c), None) => c.stop()
+    (None, Some(err)) => raise err
+    (None, None) => ()
+  }
 }

@@ -43,3 +43,47 @@ async test "one failing member stops the whole group" {
   // The slow member was cancelled rather than left running behind a failed start.
   assert_eq(survived.val, true)
 }
+
+///|
+async test "service group drives moondi OnStart and OnStop on clean exit" {
+  let events : Array[String] = []
+  let mod_ = @moondi.di_module()
+    .on_start("init", _ => events.push("start"))
+    .on_stop("close", err => {
+      let tag = match err {
+        Some(_) => "err"
+        None => "ok"
+      }
+      events.push("stop:" + tag)
+    })
+  let c = @moondi.Container::of([mod_])
+  let group = ServiceGroup::new().with_container(c)
+  group.add_fn("worker", () => events.push("run"))
+  group.start()
+  assert_eq(events, ["start", "run", "stop:ok"])
+}
+
+///|
+async test "service group passes failure to moondi OnStop on service error" {
+  let events : Array[String] = []
+  let mod_ = @moondi.di_module()
+    .on_start("init", _ => events.push("start"))
+    .on_stop("close", err => {
+      let tag = match err {
+        Some(_) => "err"
+        None => "ok"
+      }
+      events.push("stop:" + tag)
+    })
+  let c = @moondi.Container::of([mod_])
+  let group = ServiceGroup::new().with_container(c)
+  group.add_fn("boom", () => raise Failure("boom"))
+  let outcome = try {
+    group.start()
+    Ok(())
+  } catch {
+    e => Err(e)
+  }
+  assert_true(outcome is Err(_))
+  assert_eq(events, ["start", "stop:err"])
+}
