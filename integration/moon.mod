@@ -6,9 +6,9 @@ source = "src"
 
 import {
   "moonbitstack/moonzero@0.16.6",
-  "moonbitstack/moonapi@0.20.5",
+  "moonbitstack/moonapi@0.20.6",
   "moonbitstack/moonasgi@0.13.4",
-  "moonbitstack/moonsd@0.2.5",
+  "moonbitstack/moonsd@0.1.1",
   "moonbitstack/moonconsul@0.2.5",
   "moonbitstack/moonetcd@0.2.6",
   "moonbitstack/moonredis@0.3.2",
