@@ -64,6 +64,8 @@ import {
   "moonbitstack/moonbase@0.5.3",
   "moonbitlang/async@0.22.11",
   "moonbitstack/moonkart@0.2.3",
+  "moonbitstack/moonglob@0.0.1",
+  "moonbitstack/moonstl@0.3.1",
   "moonbitstack/moonward@0.3.3",
   "moonbitstack/moondate@0.2.3",
   "moonbitstack/moonsd@0.2.5",

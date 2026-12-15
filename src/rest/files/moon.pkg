@@ -4,5 +4,6 @@ supported_targets = "native"
 
 import {
   "moonbitstack/moonzero/rest/handler",
+  "moonbitstack/moonglob/path" @globpath,
   "moonbitlang/async/fs",
 }

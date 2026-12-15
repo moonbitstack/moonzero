@@ -231,3 +231,28 @@ test "an etag follows the content, not the path" {
   assert_eq(one, two)
   assert_eq(one == three, false)
 }
+
+///|
+async test "file_server blocks path traversal and null bytes via moonglob.jail_resolve" {
+  let files = static_files()
+  files.add("/secret.txt", b"classified")
+
+  let reached1 : Ref[Bool] = { val: false, }
+  let app1 = file_server(files, "/static")(fallthrough(reached1))
+  let ev1 = run_app(app1, file_scope("GET", "/static/sub/../../secret.txt"))
+  assert_eq(reached1.val, true)
+  assert_eq(body_of(ev1), b"app")
+
+  let reached2 : Ref[Bool] = { val: false, }
+  let app2 = file_server(files, "/static")(fallthrough(reached2))
+  let ev2 = run_app(app2, file_scope("GET", "/static/app.css\u{0000}"))
+  assert_eq(reached2.val, true)
+  assert_eq(body_of(ev2), b"app")
+
+  let reached3 : Ref[Bool] = { val: false, }
+  let app3 = file_server(files, "/static")(fallthrough(reached3))
+  let ev3 = run_app(app3, file_scope("GET", "/static/sub/../app.css"))
+  assert_eq(reached3.val, false)
+  assert_eq(status_of(ev3), 200)
+  assert_eq(body_of(ev3), b"body{margin:0}")
+}

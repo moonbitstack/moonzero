@@ -13,6 +13,7 @@ import {
   "moonbitstack/moonzero/rest/handler",
   "moonbitstack/moonapi",
   "moonbitstack/moonapi/route",
+  "moonbitstack/moonglob/path" @globpath,
   "moonbitstack/moonasgi",
   "moonbitstack/moonasgi/http",
   "moonbitstack/moontel/trace",

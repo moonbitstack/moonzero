@@ -6,6 +6,8 @@ test "join_path normalises prefix and route" {
   assert_eq(join_path("", "/users"), "/users")
   assert_eq(join_path("/api/v1", ""), "/api/v1")
   assert_eq(join_path("", ""), "/")
+  assert_eq(join_path("/api/v1", "a/../users"), "/api/v1/users")
+  assert_eq(join_path("/api/v1", "./users"), "/api/v1/users")
 }
 
 ///|

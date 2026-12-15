@@ -62,11 +62,17 @@ fn normalise(path : String) -> String {
   while start < path.length() && path[start] == '/' {
     start = start + 1
   }
-  let mut end = path.length()
-  while end > start && path[end - 1] == '/' {
-    end = end - 1
+  let norm = @globpath.normalize_path(
+    ("/" + path[start:].to_owned())[:],
+    flavor=Posix,
+  ) catch {
+    _ => "/" + path[start:].to_owned()
   }
-  "/" + path[start:end].to_owned()
+  if norm.length() > 1 && norm[norm.length() - 1] == '/' {
+    norm[0:norm.length() - 1].to_owned()
+  } else {
+    norm
+  }
 }
 
 ///|
@@ -188,7 +194,18 @@ async fn serve_file(
   } else {
     return false
   }
-  let entry = match files.get(relative) {
+  let mut rel_start = 0
+  while rel_start < relative.length() && relative[rel_start] == '/' {
+    rel_start = rel_start + 1
+  }
+  let safe = @globpath.jail_resolve(
+    "/",
+    relative[rel_start:].to_owned()[:],
+    flavor=Posix,
+  ) catch {
+    _ => return false
+  }
+  let entry = match files.get(safe) {
     Some(entry) => entry
     None => return false
   }

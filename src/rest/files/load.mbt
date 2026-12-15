@@ -7,16 +7,30 @@ pub async fn load(dir : String) -> @handler.Files {
   let pending : Array[String] = [""]
   while pending.length() > 0 {
     let relative = pending.pop().unwrap()
-    let absolute = if relative == "" { dir } else { dir + relative }
+    let absolute = if relative == "" {
+      dir
+    } else {
+      @globpath.join_path(dir[:], relative[:]) catch {
+        _ => dir + "/" + relative
+      }
+    }
     let entries = @fs.readdir(absolute, include_hidden=false) catch { _ => [] }
     for name in entries {
-      let child = relative + "/" + name
-      let child_path = dir + child
+      let child = if relative == "" {
+        name
+      } else {
+        @globpath.join_path(relative[:], name[:], flavor=Posix) catch {
+          _ => relative + "/" + name
+        }
+      }
+      let child_path = @globpath.join_path(dir[:], child[:]) catch {
+        _ => dir + "/" + child
+      }
       match @fs.kind(child_path) {
         Directory => pending.push(child)
         _ => {
           let body = @fs.read_file(child_path) catch { _ => continue }
-          files.add(child, body.binary())
+          files.add("/" + child, body.binary())
         }
       }
     }

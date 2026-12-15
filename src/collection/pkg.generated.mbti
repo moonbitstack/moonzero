@@ -3,6 +3,7 @@ package "moonbitstack/moonzero/collection"
 
 import {
   "moonbitstack/moonkart",
+  "moonbitstack/moonstl/seq",
   "moonbitstack/moonzero/clock",
 }
 
@@ -28,10 +29,7 @@ pub fn[K : Hash + Eq, V] Cache::set(Self[K, V], K, V) -> Unit
 pub fn[K : Hash + Eq, V] Cache::set_until(Self[K, V], K, V, Int64) -> Unit
 
 pub struct Ring[T] {
-  slots : Array[T?]
-  capacity : Int32
-  mut start : Int32
-  mut size : Int32
+  inner : @seq.RingBuffer[T]
 }
 pub fn[T] Ring::capacity(Self[T]) -> Int32
 pub fn[T] Ring::get(Self[T], Int32) -> T?

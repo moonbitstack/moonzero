@@ -18,6 +18,7 @@ import {
   "moonbitstack/moontel/trace",
   "moonbitstack/moonward",
   "moonbitstack/moonapi",
+  "moonbitstack/moonglob/path" @globpath,
   "moonbitstack/moonasgi",
   "moonbitstack/moonasgi/mid",
   "moonbitstack/moonbase/base16",

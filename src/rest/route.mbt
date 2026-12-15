@@ -184,24 +184,32 @@ pub fn RouteOptions::sse(self : RouteOptions) -> RouteOptions {
 }
 
 ///|
+fn strip_leading_slashes(s : String) -> String {
+  let mut i = 0
+  while i < s.length() && s[i] == '/' {
+    i = i + 1
+  }
+  s[i:].to_owned()
+}
+
+///|
 /// Join a prefix with a path into a single, normalised path: at most one slash
 /// between the two, a guaranteed leading slash, and `"/"` for the empty result.
 pub fn join_path(prefix : String, path : String) -> String {
-  let mut end = prefix.length()
-  while end > 0 && prefix[end - 1] == '/' {
-    end = end - 1
+  let p = strip_leading_slashes(prefix)
+  let t = strip_leading_slashes(path)
+  let joined = match (p, t) {
+    ("", "") => "/"
+    ("", _) => "/" + t
+    (_, "") => "/" + p
+    _ =>
+      @globpath.join_path(("/" + p)[:], t[:], flavor=Posix) catch {
+        _ => "/" + p + "/" + t
+      }
   }
-  let base = prefix[0:end].to_owned()
-  let head = if base.length() == 0 || base[0] == '/' {
-    base
-  } else {
-    "/" + base
+  @globpath.normalize_path(joined[:], flavor=Posix) catch {
+    _ => joined
   }
-  if path.length() == 0 {
-    return if head.length() == 0 { "/" } else { head }
-  }
-  let tail = if path[0] == '/' { path } else { "/" + path }
-  head + tail
 }
 
 ///|
