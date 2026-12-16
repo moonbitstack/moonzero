@@ -1,6 +1,6 @@
 name = "moonbitstack/moonzero"
 
-version = "0.16.7"
+version = "0.16.8"
 
 readme = "README.md"
 
@@ -51,33 +51,33 @@ keywords = [
 description = "A service framework for MoonBit."
 
 import {
-  "moonbitstack/moonapi@0.20.6",
-  "moonbitstack/moonasgi@0.13.4",
-  "moonbitstack/moonrpc@0.22.11",
-  "moonbitstack/mooncrypt@0.5.3",
-  "moonbitstack/mooncred@0.9.1",
+  "moonbitstack/moonapi@0.21.1",
+  "moonbitstack/moonasgi@0.14.1",
+  "moonbitstack/moonrpc@0.22.12",
+  "moonbitstack/mooncrypt@0.5.4",
+  "moonbitstack/mooncred@0.9.2",
   "moonbitstack/moonknob@0.2.2",
-  "moonbitstack/moonhttp@0.16.3",
-  "moonbitstack/moonyaml@0.2.2",
-  "moonbitstack/moonconf@0.2.2",
-  "moonbitstack/moonlog@0.5.1",
+  "moonbitstack/moonhttp@0.16.4",
+  "moonbitstack/moonyaml@0.2.3",
+  "moonbitstack/moonconf@0.2.3",
+  "moonbitstack/moonlog@0.5.2",
   "moonbitstack/moonbase@0.5.3",
   "moonbitlang/async@0.22.11",
-  "moonbitstack/moonkart@0.2.4",
-  "moonbitstack/moonglob@0.0.1",
-  "moonbitstack/moonstl@0.3.1",
-  "moonbitstack/moonward@0.3.3",
+  "moonbitstack/moonkart@0.2.6",
+  "moonbitstack/moonglob@0.1.0",
+  "moonbitstack/moonstl@0.5.0",
+  "moonbitstack/moonward@0.3.5",
   "moonbitstack/moondate@0.2.3",
-  "moonbitstack/moonsd@0.1.1",
-  "moonbitstack/moonpool@0.5.0",
-  "moonbitstack/moonzip@0.5.1",
-  "moonbitstack/moondb@0.4.4",
+  "moonbitstack/moonsd@0.2.6",
+  "moonbitstack/moonpool@0.5.2",
+  "moonbitstack/moonzip@0.5.2",
+  "moonbitstack/moondb@0.4.5",
   "moonbitstack/moonseed@0.2.2",
-  "moonbitstack/moonp8s@0.2.7",
-  "moonbitstack/moontel@0.3.6",
+  "moonbitstack/moonp8s@0.2.8",
+  "moonbitstack/moontel@0.3.7",
   "moonbitstack/moonjson@0.5.3",
-  "moonbitstack/moondi@0.0.4",
-  "moonbitstack/moontest@0.0.5",
+  "moonbitstack/moondi@0.1.0",
+  "moonbitstack/moontest@0.1.1",
 }
 
 source = "src"
