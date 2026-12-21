@@ -18,7 +18,7 @@ test "moonzero's own flat keys still load" {
 
 ///|
 test "rpc server config loads from JSON and YAML" {
-  let from_json = RpcServerConf::from_json(
+  let from_json = RpcServerConf::of_json(
     "{\"name\":\"rpc-svc\",\"port\":9443,\"timeout_ms\":5000}",
   )
   assert_eq(from_json.name, "rpc-svc")

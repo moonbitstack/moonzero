@@ -1,6 +1,6 @@
 ///|
 test "the same config loads from JSON" {
-  let conf = RestConf::from_json(
+  let conf = RestConf::of_json(
     "{\"Name\":\"api\",\"Port\":8888,\"MaxConns\":7,\"Middlewares\":{\"Breaker\":false}}",
   )
   assert_eq(conf.service.name, "api")

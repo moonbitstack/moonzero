@@ -13,7 +13,7 @@ moon run --target native examples/00-metrics    # native-only ones await the asy
 | # | Example | What it shows | Key API |
 | --- | --- | --- | --- |
 | 00 | [`metrics`](00-metrics/) | Assemble a service behind the metrics middleware, drive requests, and scrape the Prometheus `/metrics` exposition | `metrics`, `ServerMetrics::to_exposition`, `Server::use_` |
-| 01 | [`config`](01-config/) | `ServiceConf` from defaults / JSON / YAML, `LogLevel` ordering, raw `yaml_parse` | `ServiceConf::from_json`/`from_yaml`, `LogLevel`, `yaml_parse` |
+| 01 | [`config`](01-config/) | `ServiceConf` from defaults / JSON / YAML, `LogLevel` ordering, raw `yaml_parse` | `ServiceConf::of_json`/`from_yaml`, `LogLevel`, `yaml_parse` |
 | 02 | [`middleware`](02-middleware/) | The base onion — CORS, request-id, tracing, structured + request logging, recovery — with its injected response headers and JSON access log | `cors`, `request_id`, `tracing`, `structured_logging`, `logging`, `recovery`, `RequestLog` |
 | 03 | [`resilience-core`](03-resilience-core/) | The resilience decision cores over an explicit clock: token bucket, breaker, shedder, max-conns, period limit | `TokenBucket`, `Breaker`, `Shedder`, `MaxConns`, `PeriodLimit` |
 | 04 | [`resilience-mw`](04-resilience-mw/) | Each resilience middleware gating a real request: 401 / 429 / 503 / 413 and the admit paths | `auth`, `rate_limit`, `period_limit`, `breaker`, `timeout`, `maxbytes`, `max_conns` |

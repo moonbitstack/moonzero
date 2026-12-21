@@ -23,7 +23,7 @@ test "a value outside options= is refused" {
 test "config round-trip: full JSON string -> ServiceConf (lenient loader)" {
   let src =
     #|{"name":"greet","host":"127.0.0.1","port":9000,"timeout_ms":1500,"log_level":"error"}
-  let conf = ServiceConf::from_json(src)
+  let conf = ServiceConf::of_json(src)
   assert_eq(conf.name, "greet")
   assert_eq(conf.host, "127.0.0.1")
   assert_eq(conf.port, 9000)
@@ -51,21 +51,21 @@ test "config round-trip: strict derived FromJson requires every field" {
 
 ///|
 test "lenient loader fills omitted fields from new() defaults" {
-  let partial = ServiceConf::from_json("{\"name\":\"only-name\"}")
+  let partial = ServiceConf::of_json("{\"name\":\"only-name\"}")
   assert_eq(partial.name, "only-name")
   assert_eq(partial.host, "0.0.0.0")
   assert_eq(partial.port, 12000)
   assert_eq(partial.timeout_ms, 3000)
   assert_true(partial.log_level == @moonlog.info)
   // an empty object yields exactly the defaults
-  assert_eq(ServiceConf::from_json("{}") == ServiceConf::new(), true)
+  assert_eq(ServiceConf::of_json("{}") == ServiceConf::new(), true)
 }
 
 ///|
 test "loader rejects malformed input" {
   // not valid JSON
   try {
-    let _ = ServiceConf::from_json("{not json")
+    let _ = ServiceConf::of_json("{not json")
   } catch {
     Refused(_) => ()
   } noraise {
@@ -73,7 +73,7 @@ test "loader rejects malformed input" {
   }
   // non-object root
   try {
-    let _ = ServiceConf::from_json("[1,2,3]")
+    let _ = ServiceConf::of_json("[1,2,3]")
   } catch {
     Refused(_) => ()
   } noraise {
@@ -81,7 +81,7 @@ test "loader rejects malformed input" {
   }
   // wrong field type
   try {
-    let _ = ServiceConf::from_json("{\"port\":\"nope\"}")
+    let _ = ServiceConf::of_json("{\"port\":\"nope\"}")
   } catch {
     Refused(_) => ()
   } noraise {
@@ -92,13 +92,13 @@ test "loader rejects malformed input" {
 ///|
 test "log level decodes from a JSON string, and only from the four names" {
   assert_true(
-    ServiceConf::from_json("{\"log_level\":\"severe\"}").log_level ==
+    ServiceConf::of_json("{\"log_level\":\"severe\"}").log_level ==
     @moonlog.fatal,
   )
   // go-zero tags the level `options=[debug,info,error,severe]`, so a name outside
   // that set is a config error rather than a quiet downgrade to info
   try {
-    let _ = ServiceConf::from_json("{\"log_level\":\"chatty\"}")
+    let _ = ServiceConf::of_json("{\"log_level\":\"chatty\"}")
   } catch {
     Refused(_) => ()
   } noraise {

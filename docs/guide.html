@@ -26,7 +26,7 @@
 <header class="bar">
   <a class="mark" href="index.html">moonzero</a>
   <span class="mode">· control plane</span>
-  <span class="facts">v0.16.8  ·  47 packages  ·  4 targets  ·  Apache-2.0</span>
+  <span class="facts">v0.17.0  ·  47 packages  ·  4 targets  ·  Apache-2.0</span>
   <span class="spacer"></span>
   <span class="crumb"><b>guide</b></span>
   <nav class="pages" aria-label="Sections">
@@ -58,7 +58,7 @@
     <span class="c">// to the same defaults `new()` uses (the `,optional` / `,default=` tags).</span>
     <span class="k">let</span> json_src =
       #|{ <span class="s">&quot;name&quot;</span>: <span class="s">&quot;greet&quot;</span>, <span class="s">&quot;port&quot;</span>: 9000, <span class="s">&quot;log_level&quot;</span>: <span class="s">&quot;error&quot;</span> }
-    <span class="k">let</span> from_json = @moonzero.ServiceConf::from_json(json_src)
+    <span class="k">let</span> from_json = @moonzero.ServiceConf::of_json(json_src)
     println(<span class="s">&quot;from_json: &quot;</span> + describe(from_json))
 
     <span class="c">// The YAML config format a service actually writes, decoded through the same</span>

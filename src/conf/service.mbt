@@ -27,6 +27,9 @@ pub fn ServiceConf::new(
 pub extend ServiceConf with Eq::{not_equal, equal}
 
 ///|
+pub extend ServiceConf with @json.FromJson::{from_json}
+
+///|
 /// The default port a moonzero service listens on.
 ///
 /// 12000 is the family's number, not go-zero's 8888: every example, every

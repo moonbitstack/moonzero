@@ -35,7 +35,7 @@ pub fn Conf::of_yaml(String, vars? : @expand.Vars, knobs? : @expand.Knobs) -> Se
 pub fn Conf::string(Self, String, default? : String, options? : Array[String], env? : String, also? : Array[String]) -> String raise Refused
 pub fn Conf::strings(Self, String, default? : Array[String], env? : String, also? : Array[String]) -> Array[String] raise Refused
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson)
 pub(all) struct MiddlewaresConf {
   trace : Bool
   log : Bool
@@ -50,19 +50,22 @@ pub(all) struct MiddlewaresConf {
   gunzip : Bool
 }
 pub fn MiddlewaresConf::equal(Self, Self) -> Bool
+pub fn MiddlewaresConf::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn MiddlewaresConf::new(trace? : Bool, log? : Bool, prometheus? : Bool, max_conns? : Bool, breaker? : Bool, shedding? : Bool, timeout? : Bool, recover? : Bool, metrics? : Bool, max_bytes? : Bool, gunzip? : Bool) -> Self
 pub fn MiddlewaresConf::not_equal(Self, Self) -> Bool
 pub fn MiddlewaresConf::to_repr(Self) -> @debug.Repr
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson)
 pub(all) struct PrivateKeyConf {
   fingerprint : String
   key_file : String
 }
 pub fn PrivateKeyConf::equal(Self, Self) -> Bool
+pub fn PrivateKeyConf::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn PrivateKeyConf::not_equal(Self, Self) -> Bool
 pub fn PrivateKeyConf::to_repr(Self) -> @debug.Repr
 
+#derive(@json.FromJson)
 pub(all) struct RestConf {
   service : ServiceConf
   cert_file : String
@@ -75,10 +78,11 @@ pub(all) struct RestConf {
   middlewares : MiddlewaresConf
   trace_ignore_paths : Array[String]
 }
-pub fn RestConf::from_json(String) -> Self raise Refused
+pub fn RestConf::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RestConf::from_yaml(String) -> Self raise Refused
 pub fn RestConf::host(Self) -> String
 pub fn RestConf::new(service? : ServiceConf, cert_file? : String, key_file? : String, verbose? : Bool, max_conns? : Int32, max_bytes? : Int32, cpu_threshold? : Int64, signature? : SignatureConf, middlewares? : MiddlewaresConf, trace_ignore_paths? : Array[String]) -> Self
+pub fn RestConf::of_json(String) -> Self raise Refused
 pub fn RestConf::port(Self) -> Int32
 pub fn RestConf::timeout_ms(Self) -> Int32
 pub fn RestConf::tls(Self) -> Bool
@@ -92,10 +96,11 @@ pub(all) struct RpcClientConf {
   middlewares : RpcClientMiddlewaresConf
 }
 pub fn RpcClientConf::equal(Self, Self) -> Bool
-pub fn RpcClientConf::from_json(String) -> Self raise Refused
+pub fn RpcClientConf::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RpcClientConf::from_yaml(String) -> Self raise Refused
 pub fn RpcClientConf::new(target? : String, endpoints? : Array[String], timeout_ms? : Int32, non_block? : Bool, middlewares? : RpcClientMiddlewaresConf) -> Self
 pub fn RpcClientConf::not_equal(Self, Self) -> Bool
+pub fn RpcClientConf::of_json(String) -> Self raise Refused
 pub fn RpcClientConf::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug, @json.FromJson)
@@ -125,10 +130,11 @@ pub(all) struct RpcServerConf {
   middlewares : RpcServerMiddlewaresConf
 }
 pub fn RpcServerConf::equal(Self, Self) -> Bool
-pub fn RpcServerConf::from_json(String) -> Self raise Refused
+pub fn RpcServerConf::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn RpcServerConf::from_yaml(String) -> Self raise Refused
 pub fn RpcServerConf::new(name? : String, host? : String, port? : Int32, timeout_ms? : Int32, cpu_threshold? : Int64, cpu_threshold_overload? : Int64, auth? : Bool, health? : Bool, middlewares? : RpcServerMiddlewaresConf) -> Self
 pub fn RpcServerConf::not_equal(Self, Self) -> Bool
+pub fn RpcServerConf::of_json(String) -> Self raise Refused
 pub fn RpcServerConf::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug, @json.FromJson)
@@ -157,18 +163,20 @@ pub(all) struct ServiceConf {
   log_level : @moonlog.Level
 }
 pub fn ServiceConf::equal(Self, Self) -> Bool
-pub fn ServiceConf::from_json(String) -> Self raise Refused
+pub fn ServiceConf::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ServiceConf::from_yaml(String) -> Self raise Refused
 pub fn ServiceConf::new(name? : String, host? : String, port? : Int32, timeout_ms? : Int32, log_level? : @moonlog.Level) -> Self
 pub fn ServiceConf::not_equal(Self, Self) -> Bool
+pub fn ServiceConf::of_json(String) -> Self raise Refused
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson)
 pub(all) struct SignatureConf {
   strict : Bool
   expiry_ms : Int64
   private_keys : Array[PrivateKeyConf]
 }
 pub fn SignatureConf::equal(Self, Self) -> Bool
+pub fn SignatureConf::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn SignatureConf::new(strict? : Bool, expiry_ms? : Int64, private_keys? : Array[PrivateKeyConf]) -> Self
 pub fn SignatureConf::not_equal(Self, Self) -> Bool
 pub fn SignatureConf::to_repr(Self) -> @debug.Repr

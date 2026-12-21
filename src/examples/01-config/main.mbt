@@ -14,7 +14,7 @@ fn main {
     // to the same defaults `new()` uses (the `,optional` / `,default=` tags).
     let json_src =
       #|{ "name": "greet", "port": 9000, "log_level": "error" }
-    let from_json = @moonzero.ServiceConf::from_json(json_src)
+    let from_json = @moonzero.ServiceConf::of_json(json_src)
     println("from_json: " + describe(from_json))
 
     // The YAML config format a service actually writes, decoded through the same

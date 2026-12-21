@@ -26,7 +26,7 @@ let log_levels : Array[String] = ["debug", "info", "error", "severe"]
 ///
 /// Raises `Refused` on malformed JSON, a non-object root, a field of the
 /// wrong type, or a log level outside `debug|info|error|severe`.
-pub fn ServiceConf::from_json(src : String) -> ServiceConf raise Refused {
+pub fn ServiceConf::of_json(src : String) -> ServiceConf raise Refused {
   let def = ServiceConf::new()
   service_conf_of(
     Conf::of_json(src),
@@ -38,7 +38,7 @@ pub fn ServiceConf::from_json(src : String) -> ServiceConf raise Refused {
 ///|
 /// Load a `ServiceConf` from a **YAML** config string — the format go-zero
 /// actually ships (`etc/*.yaml`) — with the same lenient, default-filling
-/// semantics as `from_json`: an empty document yields exactly
+/// semantics as `of_json`: an empty document yields exactly
 /// `ServiceConf::new()`, and each omitted field falls back to its `new()`
 /// default. The YAML is parsed by the self-built `yaml_parse` (block mappings,
 /// nesting, sequences, scalars, comments) into a `Json` object, then decoded by

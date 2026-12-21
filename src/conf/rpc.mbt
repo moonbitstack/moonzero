@@ -127,16 +127,19 @@ pub extend RpcServerConf with Debug::{to_repr}
 pub extend RpcServerConf with Eq::{not_equal, equal}
 
 ///|
+pub extend RpcServerConf with @json.FromJson::{from_json}
+
+///|
 /// Load an `RpcServerConf` from a JSON config string, filling omitted fields from
 /// the `new()` defaults — the lenient loader matching the reference
 /// implementation's `,optional`/`,default=` config tags.
-pub fn RpcServerConf::from_json(src : String) -> RpcServerConf raise Refused {
+pub fn RpcServerConf::of_json(src : String) -> RpcServerConf raise Refused {
   rpc_conf_of(Conf::of_json(src))
 }
 
 ///|
 /// Load an `RpcServerConf` from a YAML config string, with the same
-/// default-filling semantics as `from_json`.
+/// default-filling semantics as `of_json`.
 pub fn RpcServerConf::from_yaml(src : String) -> RpcServerConf raise Refused {
   rpc_conf_of(Conf::of_yaml(src))
 }
@@ -215,9 +218,12 @@ pub extend RpcClientConf with Debug::{to_repr}
 pub extend RpcClientConf with Eq::{not_equal, equal}
 
 ///|
+pub extend RpcClientConf with @json.FromJson::{from_json}
+
+///|
 /// Load an `RpcClientConf` from a JSON config string, filling omitted fields from
 /// the `new()` defaults.
-pub fn RpcClientConf::from_json(src : String) -> RpcClientConf raise Refused {
+pub fn RpcClientConf::of_json(src : String) -> RpcClientConf raise Refused {
   rpc_client_conf_of(Conf::of_json(src))
 }
 

@@ -2,7 +2,7 @@
 /// Which of go-zero's built-in layers the engine installs (← `MiddlewaresConf`).
 /// Every flag defaults to `true`, so an `etc/*.yaml` that says nothing about
 /// middleware still gets the whole chain.
-#derive(Eq, Debug)
+#derive(FromJson, Eq, Debug)
 pub(all) struct MiddlewaresConf {
   trace : Bool
   log : Bool
@@ -50,7 +50,7 @@ pub fn MiddlewaresConf::new(
 ///|
 /// One signing key the request-signature check would verify against (←
 /// `rest.PrivateKeyConf`).
-#derive(Eq, Debug)
+#derive(FromJson, Eq, Debug)
 pub(all) struct PrivateKeyConf {
   fingerprint : String
   key_file : String
@@ -64,7 +64,7 @@ pub(all) struct PrivateKeyConf {
 /// moonzero loads and validates this config — a strict service with no keys is
 /// refused at assembly, as go-zero's `ErrSignatureConfig` does — but ships no
 /// content-signature layer to consume it.
-#derive(Eq, Debug)
+#derive(FromJson, Eq, Debug)
 pub(all) struct SignatureConf {
   strict : Bool
   expiry_ms : Int64
@@ -90,6 +90,7 @@ pub fn SignatureConf::new(
 ///
 /// `max_bytes` is an `Int` where go-zero uses `int64`: it is compared against a
 /// request's `Content-Length`, and its own `range=` tag caps it at 32 MiB.
+#derive(FromJson)
 pub(all) struct RestConf {
   service : ServiceConf
   cert_file : String
@@ -177,9 +178,21 @@ pub fn RestConf::from_yaml(src : String) -> RestConf raise Refused {
 ///|
 /// Load a `RestConf` from a JSON config string, with the same semantics as
 /// `from_yaml`.
-pub fn RestConf::from_json(src : String) -> RestConf raise Refused {
+pub fn RestConf::of_json(src : String) -> RestConf raise Refused {
   rest_conf_of(Conf::of_json(src))
 }
+
+///|
+pub extend MiddlewaresConf with @json.FromJson::{from_json}
+
+///|
+pub extend PrivateKeyConf with @json.FromJson::{from_json}
+
+///|
+pub extend SignatureConf with @json.FromJson::{from_json}
+
+///|
+pub extend RestConf with @json.FromJson::{from_json}
 
 ///|
 /// Decode a `RestConf` from a loaded document.
