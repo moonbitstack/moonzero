@@ -6,4 +6,6 @@ test "moonzero formal laws" {
   assert_true(@laws.should_trip_breaker(5, 5))
   assert_false(@laws.should_trip_breaker(4, 5))
   assert_eq(@laws.load_shed_headroom(10, 100), 90)
+  assert_eq(@laws.zero_inflight_full_headroom(100), 100)
+  assert_eq(@laws.zero_inflight_full_headroom(1), 1)
 }

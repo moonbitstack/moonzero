@@ -8,6 +8,8 @@ pub fn load_shed_headroom(Int32, Int32) -> Int32
 
 pub fn should_trip_breaker(Int32, Int32) -> Bool
 
+pub fn zero_inflight_full_headroom(Int32) -> Int32
+
 // Errors
 
 // Types and methods

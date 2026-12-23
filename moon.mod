@@ -1,6 +1,6 @@
 name = "moonbitstack/moonzero"
 
-version = "0.17.0"
+version = "0.18.0"
 
 readme = "README.md"
 
@@ -45,15 +45,16 @@ keywords = [
   "graceful-shutdown",
   "moonapi",
   "server",
-  "moonbit",
+  "kratos",
+  "kitex",
 ]
 
 description = "A service framework for MoonBit."
 
 import {
-  "moonbitstack/moonapi@0.22.0",
-  "moonbitstack/moonasgi@0.14.2",
-  "moonbitstack/moonrpc@0.23.0",
+  "moonbitstack/moonapi@0.23.0",
+  "moonbitstack/moonasgi@0.15.0",
+  "moonbitstack/moonrpc@0.24.0",
   "moonbitstack/mooncrypt@0.5.5",
   "moonbitstack/mooncred@0.9.3",
   "moonbitstack/moonknob@0.3.1",
@@ -68,13 +69,13 @@ import {
   "moonbitstack/moonstl@0.6.1",
   "moonbitstack/moonward@0.3.6",
   "moonbitstack/moondate@0.2.3",
-  "moonbitstack/moonsd@0.2.7",
+  "moonbitstack/moonsd@0.3.0",
   "moonbitstack/moonpool@0.5.4",
   "moonbitstack/moonzip@0.6.0",
-  "moonbitstack/moondb@0.4.6",
+  "moonbitstack/moondb@0.5.0",
   "moonbitstack/moonseed@0.2.2",
-  "moonbitstack/moonp8s@0.2.9",
-  "moonbitstack/moontel@0.3.8",
+  "moonbitstack/moonp8s@0.3.0",
+  "moonbitstack/moontel@0.4.0",
   "moonbitstack/moonjson@0.5.5",
   "moonbitstack/moondi@0.1.1",
   "moonbitstack/moontest@0.1.3",

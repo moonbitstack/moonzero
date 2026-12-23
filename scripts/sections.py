@@ -155,10 +155,10 @@ SECTIONS = [
     ("interceptor", "zrpc/interceptor.mbt", "The interceptor chain",
      "One shape for both halves of the wire: an invoker turns a call into a result, an "
      "interceptor wraps an invoker, and the transport is the innermost one."),
-    ("clientinterceptors", "zrpc/client_interceptors.mbt", "Client interceptors",
+    ("clientinterceptors", "zrpc/outbound.mbt", "Client interceptors",
      "Tracing, the duration log, the Prometheus families, the breaker and the "
      "deadline — the five layers a call passes on its way out."),
-    ("serverinterceptors", "zrpc/server_interceptors.mbt", "Server interceptors",
+    ("serverinterceptors", "zrpc/inbound.mbt", "Server interceptors",
      "Authentication, tracing, recovery, the stat log, the Prometheus families, the "
      "breaker, shedding and the deadline — the eight layers a call passes on its way "
      "in, with authentication outermost so a refused peer cannot push the breaker "

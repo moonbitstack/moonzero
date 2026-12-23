@@ -29,3 +29,13 @@ pub fn load_shed_headroom(
 } {
   max_inflight - inflight
 }
+
+///|
+pub fn zero_inflight_full_headroom(
+  max_inflight : Int32,
+) -> Int32 where {
+  proof_require: max_inflight >= 1 && max_inflight <= 1000000,
+  proof_ensure: r => r == max_inflight,
+} {
+  max_inflight - 0
+}
