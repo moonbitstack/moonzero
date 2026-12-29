@@ -2,6 +2,7 @@
 package "moonbitstack/moonzero/rest"
 
 import {
+  "moonbitlang/core/json",
   "moonbitstack/moonapi",
   "moonbitstack/moonapi/ctx",
   "moonbitstack/moonapi/route",
@@ -10,6 +11,7 @@ import {
   "moonbitstack/moonhttp/method",
   "moonbitstack/moonlog",
   "moonbitstack/moontel/trace",
+  "moonbitstack/moonward",
   "moonbitstack/moonzero/breaker",
   "moonbitstack/moonzero/clock",
   "moonbitstack/moonzero/conf",
@@ -19,7 +21,15 @@ import {
 }
 
 // Values
+pub fn grpc_code_of_class(@moonward.ErrorClass) -> Int32
+
+pub fn grpc_code_of_http_status(Int32) -> Int32
+
 pub fn hoops_of(RouteOptions) -> Array[async (@ctx.Context, async (@ctx.Context) -> @route.Reply) -> @route.Reply]
+
+pub fn http_status_of_class(@moonward.ErrorClass) -> Int32
+
+pub fn http_status_of_grpc_code(Int32) -> Int32
 
 pub fn join_path(String, String) -> String
 
@@ -38,6 +48,8 @@ pub fn not_allowed(@moonapi.App, (@ctx.Context) -> @http.Response) -> Unit
 pub fn not_found(@moonapi.App, (@ctx.Context) -> @http.Response) -> Unit
 
 pub fn priority_hoop(@shedder.Shedder) -> async (@ctx.Context, async (@ctx.Context) -> @route.Reply) -> @route.Reply
+
+pub let problem_content_type : String
 
 pub fn signature_hoop(@handler.SignatureVerifier, @clock.Clock) -> async (@ctx.Context, async (@ctx.Context) -> @route.Reply) -> @route.Reply
 
@@ -76,6 +88,22 @@ pub(all) struct Layer {
   name : String
   middleware : (async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 }
+
+pub(all) struct ProblemDetails {
+  kind : String
+  title : String
+  status : Int32
+  detail : String
+  instance : String?
+  trace_id : String?
+  error_class : @moonward.ErrorClass
+}
+pub fn ProblemDetails::from_class(@moonward.ErrorClass, String, title? : String, kind? : String, instance? : String, trace_id? : String) -> Self
+pub fn ProblemDetails::from_grpc_code(Int32, String, instance? : String, trace_id? : String) -> Self
+pub fn ProblemDetails::from_http_status(Int32, String, title? : String, instance? : String, trace_id? : String) -> Self
+pub fn ProblemDetails::grpc_code(Self) -> Int32
+pub fn ProblemDetails::to_json(Self) -> @json.Json
+pub fn ProblemDetails::to_response(Self) -> @http.Response
 
 pub struct RestEngine {
   conf : @conf.RestConf

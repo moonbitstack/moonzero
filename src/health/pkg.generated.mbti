@@ -1,0 +1,81 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonzero/health"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonasgi/spec",
+  "moonbitstack/moonzero/clock",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Criticality {
+  Critical
+  NonCritical
+}
+
+pub struct FnProbe {
+  probe_name : String
+  probe_crit : Criticality
+  check_fn : () -> ProbeStatus
+}
+pub fn FnProbe::new(String, () -> ProbeStatus, criticality? : Criticality) -> Self
+pub impl Probe for FnProbe
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HealthReport {
+  state : HealthState
+  probes : Array[ProbeReport]
+}
+pub fn HealthReport::http_status(Self) -> Int32
+pub fn HealthReport::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HealthState {
+  Ready
+  Degraded
+  NotReady
+}
+
+pub struct HealthTree {
+  probes : Array[&Probe]
+  clock : @clock.Clock
+  ttl_ms : Int64
+  mut cached : HealthReport?
+  mut cached_at : Int64
+  mut draining : Bool
+}
+pub fn HealthTree::add(Self, &Probe) -> Unit
+pub fn HealthTree::evaluate(Self) -> HealthReport
+pub fn HealthTree::is_draining(Self) -> Bool
+pub fn HealthTree::new(clock? : @clock.Clock, ttl_ms? : Int64) -> Self
+pub fn HealthTree::set_draining(Self, Bool) -> Unit
+pub fn HealthTree::to_asgi(Self) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ProbeReport {
+  name : String
+  criticality : Criticality
+  status : ProbeStatus
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ProbeStatus {
+  Up
+  Degraded(String)
+  Down(String)
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait Probe {
+  fn name(Self) -> String
+  fn criticality(Self) -> Criticality
+  fn check(Self) -> ProbeStatus
+}

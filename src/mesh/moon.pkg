@@ -1,0 +1,7 @@
+// Client service mesh: subset canary routing, outlier ejection, hedged calls.
+import {
+  "moonbitstack/moonsd",
+  "moonbitstack/moonpool",
+  "moonbitstack/moonward",
+  "moonbitstack/moonzero/clock",
+}

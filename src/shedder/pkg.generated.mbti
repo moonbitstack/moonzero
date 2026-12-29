@@ -27,6 +27,23 @@ pub struct Ticket {
 pub fn Ticket::fail(Self) -> Unit
 pub fn Ticket::pass(Self) -> Unit
 
+pub struct VegasShedder {
+  limiter : @moonward.Limiter
+  clock : @clock.Clock
+}
+pub fn VegasShedder::allow(Self) -> VegasTicket?
+pub fn VegasShedder::flying(Self) -> Int32
+pub fn VegasShedder::limit(Self) -> Int32
+pub fn VegasShedder::new(@clock.Clock, config? : @moonward.Vegas, roll? : () -> Double) -> Self
+
+pub struct VegasTicket {
+  lease : @moonward.Lease
+  clock : @clock.Clock
+}
+pub fn VegasTicket::fail(Self) -> Unit
+pub fn VegasTicket::ignore(Self) -> Unit
+pub fn VegasTicket::pass(Self) -> Unit
+
 // Type aliases
 
 // Traits

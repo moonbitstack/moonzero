@@ -1,0 +1,38 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonzero/gateway"
+
+import {
+  "moonbitstack/moonasgi/http",
+  "moonbitstack/moonproto/reflect",
+  "moonbitstack/moonzero/zrpc",
+}
+
+// Values
+pub fn decode_response(@reflect.MessageDescriptor, Bytes) -> Result[String, String]
+
+pub fn encode_request(@reflect.MessageDescriptor, String, Map[String, String]) -> Result[Bytes, String]
+
+// Errors
+
+// Types and methods
+pub struct Gateway {
+  rules : Array[HttpRule]
+  channel : @zrpc.RpcChannel
+}
+pub fn Gateway::add_rule(Self, HttpRule) -> Unit
+pub fn Gateway::handle(Self, String, String, String) -> @http.Response
+pub fn Gateway::new(@zrpc.RpcChannel) -> Self
+
+pub(all) struct HttpRule {
+  http_method : String
+  pattern : String
+  grpc_path : String
+  input_desc : @reflect.MessageDescriptor
+  output_desc : @reflect.MessageDescriptor
+  body_field : String?
+}
+pub fn HttpRule::match_request(Self, String, String) -> Map[String, String]?
+
+// Type aliases
+
+// Traits

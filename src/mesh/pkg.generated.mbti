@@ -1,0 +1,46 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonzero/mesh"
+
+import {
+  "moonbitstack/moonpool",
+  "moonbitstack/moonsd",
+  "moonbitstack/moonward",
+  "moonbitstack/moonzero/clock",
+}
+
+// Values
+pub fn[T] hedge_call(HedgePolicy, (Int32) -> Result[T, @moonward.ErrorClass]) -> Result[T, @moonward.ErrorClass]
+
+// Errors
+
+// Types and methods
+pub struct ClientMesh {
+  clock : @clock.Clock
+  outlier_config : @moonpool.OutlierConfig
+  detectors : Map[String, Int32]
+  mut detector : @moonpool.OutlierDetector?
+  balancer : @moonpool.RoundRobin
+}
+pub fn ClientMesh::is_ejected(Self, @moonsd.Endpoint) -> Bool
+pub fn ClientMesh::new(clock? : @clock.Clock, outlier_config? : @moonpool.OutlierConfig) -> Self
+pub fn ClientMesh::pick(Self, Array[@moonsd.Endpoint], subset? : Subset) -> @moonsd.Endpoint?
+pub fn ClientMesh::report(Self, @moonsd.Endpoint, @moonward.ErrorClass?) -> Unit
+
+pub(all) struct HedgePolicy {
+  max_attempts : Int32
+  retry_on : Array[@moonward.ErrorClass]
+}
+pub fn HedgePolicy::default() -> Self
+pub fn HedgePolicy::should_hedge(Self, @moonward.ErrorClass) -> Bool
+
+pub(all) struct Subset {
+  labels : Map[String, String]
+}
+pub fn Subset::any() -> Self
+pub fn Subset::filter(Self, Array[@moonsd.Endpoint]) -> Array[@moonsd.Endpoint]
+pub fn Subset::matches(Self, @moonsd.Endpoint) -> Bool
+pub fn Subset::new(Map[String, String]) -> Self
+
+// Type aliases
+
+// Traits

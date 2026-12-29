@@ -1,0 +1,21 @@
+// google.api.http HTTP/JSON <-> gRPC dynamic transcoding gateway.
+import {
+  "moonbitstack/moonproto/reflect",
+  "moonbitstack/moonproto/dynamic",
+  "moonbitstack/moonproto/json" @pbjson,
+  "moonbitstack/moonproto/proto",
+  "moonbitstack/moonzero/zrpc",
+  "moonbitstack/moonzero/rest",
+  "moonbitstack/moonasgi",
+  "moonbitlang/core/encoding/utf8",
+}
+
+import {
+  "moonbitstack/moonproto/reflect",
+  "moonbitstack/moonproto/dynamic",
+  "moonbitstack/moonproto/proto",
+  "moonbitstack/moonzero/zrpc",
+  "moonbitstack/moonzero/conf",
+  "moonbitstack/moonrpc",
+  "moonbitlang/core/encoding/utf8",
+} for "wbtest"

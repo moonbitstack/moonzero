@@ -1,0 +1,104 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonzero/saga"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonzero/clock",
+}
+
+// Values
+pub fn barrier_decide(BarrierPhase?, BarrierPhase) -> (BarrierDecision, BarrierPhase)
+
+// Errors
+
+// Types and methods
+pub struct Barrier {
+  seen : Map[BarrierKey, BarrierPhase]
+}
+pub fn Barrier::enter(Self, String, String, String, BarrierPhase) -> BarrierDecision
+pub fn Barrier::new() -> Self
+pub fn Barrier::phase(Self, String, String, String) -> BarrierPhase?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BarrierDecision {
+  Proceed
+  Skip
+}
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct BarrierKey {
+  gid : String
+  branch_id : String
+  op : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BarrierPhase {
+  Try
+  Confirm
+  Cancel
+}
+
+pub struct MemorySagaStore {
+  states : Map[String, SagaState]
+}
+pub fn MemorySagaStore::new() -> Self
+pub impl SagaStore for MemorySagaStore
+
+pub struct Outbox {
+  clock : @clock.Clock
+  entries : Array[OutboxEntry]
+}
+pub fn Outbox::flush(Self, (OutboxEntry) -> Result[Unit, String]) -> Int32
+pub fn Outbox::new(clock? : @clock.Clock) -> Self
+pub fn Outbox::pending_count(Self) -> Int32
+pub fn Outbox::stage(Self, String, String, Bytes) -> OutboxEntry
+
+pub(all) struct OutboxEntry {
+  id : String
+  topic : String
+  payload : Bytes
+  created_ms : Int64
+  mut status : OutboxStatus
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OutboxStatus {
+  Pending
+  Sent
+  Failed(String)
+}
+
+pub struct Saga {
+  gid : String
+  steps : Array[SagaStep]
+  store : &SagaStore
+  barrier : Barrier
+}
+pub fn Saga::add(Self, String, () -> Result[Unit, String], () -> Result[Unit, String]) -> Unit
+pub fn Saga::new(String, store? : &SagaStore, barrier? : Barrier) -> Self
+pub fn Saga::run(Self) -> Result[Unit, String]
+pub fn Saga::state(Self) -> SagaState?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SagaState {
+  Pending
+  Succeeded
+  Compensating
+  Compensated
+  Failed(String)
+}
+
+pub(all) struct SagaStep {
+  name : String
+  action : () -> Result[Unit, String]
+  compensate : () -> Result[Unit, String]
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait SagaStore {
+  fn save(Self, String, SagaState) -> Unit
+  fn load(Self, String) -> SagaState?
+}

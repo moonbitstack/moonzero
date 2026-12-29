@@ -43,7 +43,7 @@ SECTIONS = [
      "An RpcServer (config-driven) registers moonrpc Method handlers by gRPC "
      "path and dispatches unary calls, returning Unimplemented for unknown "
      "methods; RpcGroup registers a set of methods under one package.Service."),
-    ("zrpc", ("zrpc/client.mbt", "zrpc/metrics.mbt"), "zRPC over the h2c transport",
+    ("zrpc", ("zrpc/client.mbt", "zrpc/stream.mbt", "zrpc/metrics.mbt"), "zRPC over the h2c transport",
      "RpcServer::to_h2 exposes the registered handlers as a moonrpc H2Server, and "
      "RpcChannel drives real unary, server/client-streaming, and bidirectional "
      "calls over that transport: HPACK-coded HEADERS, length-prefixed DATA frames, "
@@ -93,7 +93,7 @@ SECTIONS = [
      "The concurrency limiter that sheds load past a ceiling — releasing its permit "
      "with defer, so cancellation cannot wedge it shut — and the period limiter that "
      "counts requests per window."),
-    ("conf", "conf/conf.mbt", "Config keys",
+    ("conf", ("conf/conf.mbt", "conf/bind.mbt"), "Config keys",
      "The canonical config-key form: lowercased, `_` and `-` dropped, so MaxBytes, "
      "maxBytes, max_bytes and max-bytes all name one field and a config document "
      "written in any of them loads unchanged."),
@@ -105,7 +105,7 @@ SECTIONS = [
      "What a request refused by a middleware receives: 503 for an open breaker, a spent "
      "connection budget or a passed deadline, 429 for a rate limit, 413 for a body too "
      "large. Each is a parameter."),
-    ("shedder", ("shedder/shedder.mbt", "rest/handler/shedder.mbt"), "Load shedding",
+    ("shedder", ("shedder/shedder.mbt", "shedder/vegas.mbt", "rest/handler/shedder.mbt"), "Load shedding",
      "The adaptive shedder over moonward's, wired from RestConf.CpuThreshold: "
      "while the CPU is above the threshold, or was within the last second, it sheds "
      "once more requests are in flight than recent throughput and latency can carry."),
@@ -207,6 +207,22 @@ SECTIONS = [
     ("once", ("syncx/once.mbt", "syncx/pool.mbt"), "One-time bodies and pools",
      "A body that runs at most once, for the initialisation that must not happen "
      "twice, and a pool that builds its objects on the first take and hands them back."),
+    ("problem", "rest/problem.mbt", "RFC 9457 Problem Details",
+     "Unified ProblemDetails payload mapping between HTTP statuses, gRPC status "
+     "codes, and moonward ErrorClass with optional trace_id."),
+    ("gateway", ("gateway/route.mbt", "gateway/transcode.mbt", "gateway/proxy.mbt"), "HTTP to gRPC transcoding gateway",
+     "google.api.http path-template matching and dynamic Protobuf JSON <-> wire "
+     "transcoding gateway over RpcChannel with RFC 9457 error mapping."),
+    ("mesh", ("mesh/subset.mbt", "mesh/hedge.mbt", "mesh/mesh.mbt"), "Client service mesh",
+     "Metadata subset canary routing, passive outlier ejection backed by "
+     "moonpool OutlierDetector, and idempotent hedged failover calls."),
+    ("health", ("health/probe.mbt", "health/tree.mbt"), "Health probes and readiness tree",
+     "Open Probe contract with Critical and NonCritical dependency aggregation, "
+     "TTL result caching, draining latch, and ASGI /livez and /readyz handlers."),
+    ("saga", ("saga/barrier.mbt", "saga/outbox.mbt", "saga/saga.mbt"), "Saga orchestrator and barrier",
+     "Compensating Saga orchestrator with pluggable SagaStore, LIFO rollback, "
+     "sub-transaction Barrier against empty compensation and dangling tries, "
+     "and a transactional Outbox relay helper."),
 ]
 KIND = {"struct": "struct", "enum": "enum", "fn": "fn", "type": "type", "let": "let"}
 

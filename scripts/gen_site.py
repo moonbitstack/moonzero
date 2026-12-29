@@ -28,21 +28,21 @@ ASSETS = DOCS / "assets"
 
 LANES = {
     "EDGE": [
-        "service", "middleware", "group", "route", "hoops", "files", "mount",
+        "service", "middleware", "group", "route", "hoops", "problem", "files", "mount",
         "gunzip",
         "signature", "rsa", "jwt", "auth", "metrics", "tracing",
     ],
     "CONTROL": [
         "config", "engine", "conf", "restconf", "logging", "refusal",
-        "clock", "shutdown", "telemetry",
+        "clock", "shutdown", "telemetry", "health",
     ],
     "RESILIENCE": ["breaker", "shedder", "ratelimit", "limits", "limiting"],
     "ROUTING": [
-        "rpc", "zrpc", "socket", "balance", "discov", "p2c", "interceptor",
-        "clientinterceptors", "serverinterceptors", "rpcconf",
+        "rpc", "zrpc", "socket", "gateway", "balance", "discov", "mesh", "p2c",
+        "interceptor", "clientinterceptors", "serverinterceptors", "rpcconf",
     ],
     "DATA": [
-        "cache", "sql", "collection", "syncx", "mr", "fx", "threading",
+        "cache", "sql", "saga", "collection", "syncx", "mr", "fx", "threading",
         "services", "once",
     ],
 }
