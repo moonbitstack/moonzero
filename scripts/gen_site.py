@@ -760,7 +760,7 @@ def lab_page():
 
     <div class="bench" data-bench="bucket">
       <h2>Token bucket</h2>
-      <p class="src">src/limit/ratelimit.mbt — holds up to burst, refills at rate a second, one token a request</p>
+      <p class="src">src/limit/rate.mbt — holds up to burst, refills at rate a second, one token a request</p>
       <div class="controls">
         <label class="control">rate <input id="rate" type="range" min="1" max="200" value="50"><output id="rate-out">50 /s</output></label>
         <label class="control">burst <input id="burst" type="range" min="1" max="100" value="20"><output id="burst-out">20 tokens</output></label>

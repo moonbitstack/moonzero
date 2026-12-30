@@ -147,3 +147,46 @@ pub fn barrier_dangling_try_blocked(
     false
   }
 }
+
+///|
+/// Period limit remaining quota never goes negative or exceeds `quota`.
+pub fn period_quota_remaining(
+  used : Int32,
+  quota : Int32,
+) -> Int32 where {
+  proof_require: quota >= 0 && used >= 0,
+  proof_ensure: r => {
+    r >= 0 &&
+    r <= quota &&
+    (if used >= quota { r == 0 } else { r + used == quota })
+  },
+} {
+  if used >= quota {
+    0
+  } else {
+    quota - used
+  }
+}
+
+///|
+/// Pure barrier idempotency guard: a duplicate `Confirm` (`incoming == 2`)
+/// after `Confirm` (`existing == 2`) is always rejected so confirmation runs
+/// at most once.
+pub fn barrier_confirm_idempotent(
+  existing : Int32,
+  incoming : Int32,
+) -> Bool where {
+  proof_require: existing >= 0 &&
+  existing <= 3 &&
+  incoming >= 1 &&
+  incoming <= 3,
+  proof_ensure: proceed => !(existing == 2 && incoming == 2 && proceed),
+} {
+  if existing == 0 && incoming == 1 {
+    true
+  } else if existing == 1 && (incoming == 2 || incoming == 3) {
+    true
+  } else {
+    false
+  }
+}

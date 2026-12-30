@@ -73,7 +73,7 @@ SECTIONS = [
      "A millisecond time source injected into the resilience middlewares so "
      "their timing is a pure function of an explicit clock; ManualClock drives "
      "them deterministically in tests."),
-    ("ratelimit", "limit/ratelimit.mbt", "Rate limiting",
+    ("ratelimit", "limit/rate.mbt", "Rate limiting",
      "A token-bucket limiter over moonward's bucket, on the millisecond clock, and "
      "the rate_limit middleware, which answers 429 when it is empty."),
     ("breaker", ("breaker/breaker.mbt", "rest/handler/breaker.mbt"), "Circuit breaker",
@@ -88,8 +88,8 @@ SECTIONS = [
      "RequestLog captures typed access-log fields (method, path, status, "
      "duration, request-id, client-ip, user-agent) and renders one JSON line "
      "per request; the structured_logging middleware emits it, timed on the clock."),
-    ("limiting", ("limit/maxconns.mbt", "limit/periodlimit.mbt", "rest/handler/maxconns.mbt",
-                  "rest/handler/ratelimit.mbt", "rest/handler/periodlimit.mbt"), "Admission control",
+    ("limiting", ("limit/conns.mbt", "limit/period.mbt", "rest/handler/conns.mbt",
+                  "rest/handler/rate.mbt", "rest/handler/period.mbt"), "Admission control",
      "The concurrency limiter that sheds load past a ceiling — releasing its permit "
      "with defer, so cancellation cannot wedge it shut — and the period limiter that "
      "counts requests per window."),
@@ -179,7 +179,7 @@ SECTIONS = [
      "Statements, rows, single values and transactions over a database driver the "
      "caller supplies; a transaction commits when its body returns and rolls back when "
      "it raises."),
-    ("syncx", "syncx/singleflight.mbt", "One call in flight per key",
+    ("syncx", "syncx/single.mbt", "One call in flight per key",
      "A second caller asking for a key while the first is still running waits for that "
      "answer instead of issuing a second call, and every one of them receives the same "
      "result or the same failure."),

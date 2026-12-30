@@ -1,6 +1,6 @@
 name = "moonbitstack/moonzero"
 
-version = "0.20.1"
+version = "0.20.2"
 
 readme = "README.md"
 
@@ -53,7 +53,7 @@ description = "A service framework for MoonBit."
 
 import {
   "moonbitstack/moonapi@0.26.0",
-  "moonbitstack/moonasgi@0.16.0",
+  "moonbitstack/moonasgi@0.16.1",
   "moonbitstack/moonrpc@0.27.0",
   "moonbitstack/mooncrypt@0.9.0",
   "moonbitstack/mooncred@0.12.0",
@@ -75,8 +75,8 @@ import {
   "moonbitstack/moonzip@0.9.0",
   "moonbitstack/moondb@0.6.0",
   "moonbitstack/moonseed@0.4.0",
-  "moonbitstack/moonp8s@0.5.0",
-  "moonbitstack/moontel@0.6.0",
+  "moonbitstack/moonp8s@0.5.1",
+  "moonbitstack/moontel@0.6.1",
   "moonbitstack/moonjson@0.8.0",
   "moonbitstack/moondi@0.3.0",
   "moonbitstack/moonproto@0.5.0",
