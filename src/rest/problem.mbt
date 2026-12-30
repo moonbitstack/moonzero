@@ -209,6 +209,6 @@ pub fn ProblemDetails::to_response(self : ProblemDetails) -> @moonasgi.Response 
   @moonasgi.Response::new(
     self.status,
     [("content-type", problem_content_type)],
-    @utf8.encode(self.to_json().stringify()),
+    @utf8.encode(@moonjson.dumps(self.to_json())),
   )
 }

@@ -137,7 +137,7 @@ pub fn HealthTree::to_asgi(self : HealthTree) -> @moonasgi.AsgiApp {
           "/livez" => (200, "{\"state\":\"alive\"}")
           "/readyz" => {
             let report = self.evaluate()
-            (report.http_status(), report.to_json().stringify())
+            (report.http_status(), @moonjson.dumps(report.to_json()))
           }
           _ => (404, "{\"error\":\"not found\"}")
         }

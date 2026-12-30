@@ -2,6 +2,7 @@
 import {
   "moonbitstack/moonzero/clock",
   "moonbitstack/moonasgi",
+  "moonbitstack/moonjson",
   "moonbitlang/core/encoding/utf8",
 }
 

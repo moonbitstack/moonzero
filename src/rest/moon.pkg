@@ -18,6 +18,7 @@ import {
   "moonbitstack/moonasgi",
   "moonbitstack/moonasgi/http",
   "moonbitstack/moontel/trace",
+  "moonbitstack/moonjson",
   "moonbitlang/async",
   "moonbitlang/core/encoding/utf8",
 }
