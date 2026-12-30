@@ -100,6 +100,7 @@ fn jwt_reason(e : @jwt.Refused) -> String {
     Missing(claim~) => "missing claim: " + claim
     Encoding(..) => "payload-encoding-mismatch"
     Critical(name~) => "unknown critical header: " + name
+    Replay(..) => "replayed"
   }
 }
 
