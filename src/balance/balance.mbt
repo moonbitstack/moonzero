@@ -1,4 +1,181 @@
 ///|
+/// Configuration for [`P2c`] load balancing.
+pub(all) struct P2cConf {
+  decay_ms : Int64
+  force_pick_ms : Int64
+  init_success : Double
+  pick_times : Int32
+}
+
+///|
+/// Default P2C settings matching `@moonpool.ewma_config` with a 1s force-pick window.
+pub let p2c_default : P2cConf = {
+  decay_ms: 10_000L,
+  force_pick_ms: 1_000L,
+  init_success: 1000.0,
+  pick_times: 3,
+}
+
+///|
+/// Power-of-two-choices balancer delegating EWMA scoring, inflight accounting,
+/// and failure penalties 100% to `@moonpool.PeakEwma`.
+pub struct P2c {
+  conf : P2cConf
+  clock : @clock.Clock
+  ewma : @moonpool.PeakEwma
+  indices : Map[String, Int32]
+  requests : Map[String, Int64]
+  last_pick : Map[String, Int64]
+  random : (Int32) -> Int32
+}
+
+///|
+/// Create a `P2c` balancer backed by `@moonpool.PeakEwma`.
+pub fn P2c::new(
+  clock~ : @clock.Clock = @clock.Clock::system(),
+  conf~ : P2cConf = p2c_default,
+  random? : (Int32) -> Int32,
+) -> P2c {
+  let state : Ref[UInt64] = { val: 0x9E3779B97F4A7C15UL, }
+  let generated : (Int32) -> Int32 = n => {
+    state.val = state.val * 6364136223846793005UL + 1442695040888963407UL
+    let mixed = state.val ^ (state.val >> 33)
+    (mixed.reinterpret_as_int64().to_int() & 0x7FFFFFFF) % n
+  }
+  let config = @moonpool.EwmaConfig::new(
+    decay=@moondate.Span::new(millis=conf.decay_ms),
+    penalty=@moonpool.ewma_config.penalty,
+    default_rtt=@moonpool.ewma_config.default_rtt,
+  )
+  {
+    conf,
+    clock,
+    ewma: @moonpool.PeakEwma::new(0, config~, now=clock.now() * 1_000_000L),
+    indices: Map([]),
+    requests: Map([]),
+    last_pick: Map([]),
+    random: match random {
+      Some(random) => random
+      None => generated
+    },
+  }
+}
+
+///|
+fn P2c::index_of(
+  self : P2c,
+  endpoint : @moonsd.Endpoint,
+  now_ns : Int64,
+) -> Int32 {
+  match self.indices.get(endpoint.id) {
+    Some(idx) => idx
+    None => {
+      let idx = self.indices.length()
+      self.indices[endpoint.id] = idx
+      self.ewma.ensure(idx + 1, now=now_ns)
+      idx
+    }
+  }
+}
+
+///|
+fn P2c::below(self : P2c, n : Int32) -> Int32 {
+  if n <= 1 {
+    return 0
+  }
+  let drawn = (self.random)(n)
+  if drawn < 0 || drawn >= n {
+    drawn % n
+  } else {
+    drawn
+  }
+}
+
+///|
+/// Pick an endpoint using two random choices scored by `@moonpool.PeakEwma`.
+pub fn P2c::pick(
+  self : P2c,
+  endpoints : Array[@moonsd.Endpoint],
+) -> @moonsd.Endpoint? {
+  let len = endpoints.length()
+  if len == 0 {
+    return None
+  }
+  let now_ms = self.clock.now()
+  let now_ns = now_ms * 1_000_000L
+  let (chosen, chosen_idx) = if len == 1 {
+    let ep = endpoints[0]
+    (ep, self.index_of(ep, now_ns))
+  } else {
+    let (a, b) = if len == 2 {
+      (0, 1)
+    } else {
+      let first = self.below(len)
+      let mut second = self.below(len - 1)
+      if second >= first {
+        second = second + 1
+      }
+      (first, second)
+    }
+    let ep_a = endpoints[a]
+    let ep_b = endpoints[b]
+    let idx_a = self.index_of(ep_a, now_ns)
+    let idx_b = self.index_of(ep_b, now_ns)
+    let score_a = self.ewma.score(idx_a, now_ns)
+    let score_b = self.ewma.score(idx_b, now_ns)
+    let (low_ep, low_idx, high_ep, high_idx) = if score_a > score_b {
+      (ep_b, idx_b, ep_a, idx_a)
+    } else {
+      (ep_a, idx_a, ep_b, idx_b)
+    }
+    let high_last = self.last_pick.get(high_ep.id).unwrap_or(0L)
+    if now_ms - high_last > self.conf.force_pick_ms {
+      (high_ep, high_idx)
+    } else {
+      (low_ep, low_idx)
+    }
+  }
+  self.ewma.acquire(chosen_idx)
+  self.last_pick[chosen.id] = now_ms
+  self.requests[chosen.id] = self.requests.get(chosen.id).unwrap_or(0L) + 1L
+  Some(chosen)
+}
+
+///|
+/// Report a completed call to `@moonpool.PeakEwma`.
+pub fn P2c::done(
+  self : P2c,
+  endpoint : @moonsd.Endpoint,
+  started_ms : Int64,
+  ok : Bool,
+) -> Unit {
+  let now_ms = self.clock.now()
+  let now_ns = now_ms * 1_000_000L
+  let rtt_ms = if now_ms > started_ms { now_ms - started_ms } else { 0L }
+  let idx = self.index_of(endpoint, now_ns)
+  self.ewma.release(idx, rtt_ms * 1_000_000L, ok, now_ns)
+}
+
+///|
+/// Current `(load, inflight, requests)` for `endpoint`. Load is the
+/// `@moonpool.PeakEwma` score scaled to microseconds.
+pub fn P2c::stats(
+  self : P2c,
+  endpoint : @moonsd.Endpoint,
+) -> (Int64, Int64, Int64) {
+  match self.indices.get(endpoint.id) {
+    Some(idx) => {
+      let now_ns = self.clock.now() * 1_000_000L
+      let load = (self.ewma.score(idx, now_ns) / 1_000.0).to_int64()
+      let inflight = self.ewma.inflight_of(idx).to_int64()
+      let requests = self.requests.get(endpoint.id).unwrap_or(0L)
+      (load, inflight, requests)
+    }
+    None => (0L, 0L, 0L)
+  }
+}
+
+///|
 /// The instances of a service. It runs on every call, so it must answer without waiting: a program
 /// passes `@moonsd.View::endpoints` here and runs `View::follow` in a task of its own.
 pub type Resolve = (String) -> Array[@moonsd.Endpoint]

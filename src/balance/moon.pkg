@@ -5,8 +5,8 @@ import {
   "moonbitstack/moonrpc",
   "moonbitstack/moonsd",
   "moonbitstack/moonpool",
+  "moonbitstack/moondate",
   "moonbitstack/moonzero/clock",
-  "moonbitlang/core/math",
 }
 
 import {

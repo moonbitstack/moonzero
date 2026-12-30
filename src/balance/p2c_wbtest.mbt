@@ -110,15 +110,6 @@ test "p2c with one instance answers that instance" {
 }
 
 ///|
-test "sqrt agrees with the squares it is checked against" {
-  for pair in [(1.0, 1.0), (4.0, 2.0), (100.0, 10.0), (2.0, 1.4142135623730951)] {
-    let got = sqrt(pair.0)
-    assert_eq((got - pair.1).abs() < 0.000000000001, true)
-  }
-  assert_eq(sqrt(0.0), 0.0)
-}
-
-///|
 test "the balancer routes p2c picks and reports through the picker" {
   let (_, clock) = ticker()
   let endpoints = three_nodes()
